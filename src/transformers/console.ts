@@ -7,9 +7,9 @@ import { pump } from "./pump";
  * Shorthand terminal operator — prints each value to the console and drains the stream.
  *
  * @example
- * valuesSource(1, 2, 3).pipe(toConsole('result:'));
+ * valuesSource(1, 2, 3).pipe(console('result:'));
  */
-export function toConsole<INPUT extends Consumable.AnyConsumable>(
+export function Console<INPUT extends Consumable.AnyConsumable>(
   label?: string,
 ) {
   return ($input: INPUT) =>

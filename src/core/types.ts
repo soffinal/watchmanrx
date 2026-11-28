@@ -46,7 +46,11 @@ export type SizedArray<
   VALUE,
   SIZE extends number = 2,
   ARR extends Array<VALUE> = [],
-> = ARR["length"] extends SIZE ? ARR : SizedArray<VALUE, SIZE, [...ARR, VALUE]>;
+> = ARR["length"] extends 19
+  ? Array<VALUE>
+  : ARR["length"] extends SIZE
+    ? ARR
+    : SizedArray<VALUE, SIZE, [...ARR, VALUE]>;
 /** Extracts the value types from a tuple of `Consumable`s. */
 export type ZipedArray<T extends Consumable<any>[]> = [
   ...{ [K in keyof T]: ValueOfConsumable<T[K]> },

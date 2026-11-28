@@ -110,28 +110,16 @@ Abstract base for all sources, streams, and transformers. Implements `Consumable
 | Method                   | Signature                                    | Description                       |
 | ------------------------ | -------------------------------------------- | --------------------------------- |
 | `pipe`                   | `pipe<O>(transform: ($input: this) => O): O` | Chain a transformer               |
-| `collect`                | `collect(n?, options?)`                      | Collect `n` values sync or async  |
 | `[Symbol.asyncIterator]` | —                                            | `for await...of` support          |
 | `[Symbol.iterator]`      | —                                            | `for...of` support (sync sources) |
 
 **Static**
 
-| Method                    | Description                                                                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Source.from(consumable)` | Wraps any `Consumable` in a `Source` proxy — gives it `.pipe()`, `.collect()`, and iteration without changing its behaviour. Also used to expose a read-only view of a `Stream`. |
+| Method                    | Description                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Source.from(consumable)` | Wraps any `Consumable` in a `Source` proxy — gives it `.pipe()`, and iteration without changing its behaviour. Also used to expose a read-only view of a `Stream`. |
 
-**`Source.CollectOptions<SYNC>`**
-
-```ts
-{ sync?: SYNC }
-```
-
-```ts
-const value = await source.collect(); // one value (async)
-const values = await source.collect(3); // [v1, v2, v3] (async)
-const value = source.collect(1, { sync: true }); // sync
-const values = source.collect(3, { sync: true }); // sync
-```
+````
 
 ---
 
@@ -143,7 +131,7 @@ Multicast push/pull source. Broadcasts/yield to all consumers.
 
 ```ts
 new Stream<VALUE>(options?: Stream.Options<VALUE>)
-```
+````
 
 **`Stream.Options<VALUE>`**
 
@@ -317,7 +305,7 @@ count.value = 1; // logs 1
 
 ## Sources
 
-All sources extend `Source<VALUE>` and support `.pipe()`, `.collect()`, and iteration. Sources marked **Replayable** create a fresh execution per consumer.
+All sources extend `Source<VALUE>` and support `.pipe()`, and iteration. Sources marked **Replayable** create a fresh execution per consumer.
 
 ---
 
@@ -995,10 +983,10 @@ print(label?: string)
 
 ---
 
-#### `toConsole(label?)`
+#### `console(label?)`
 
 Prints each value to the console and eagerly drains the stream via `pump()`. Terminal operator.
 
 ```ts
-toConsole(label?: string)
+console(label?: string)
 ```

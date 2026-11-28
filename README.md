@@ -133,7 +133,7 @@ This makes a `Consumer` a self-contained execution unit you can monitor, trace, 
 
 > [API Reference →](./API_REF.md#sourcevalue--abstract-class)
 
-Abstract base class for all sources, streams and transformers. Provides `.pipe()` for chaining, `.collect()` for terminal collection,`name` for tracing, and both `for await...of` and `for...of` iteration.
+Abstract base class for all sources, streams and transformers. Provides `.pipe()` for chaining,`name` for tracing, and both `for await...of` and `for...of` iteration.
 
 A `Source` must have an implementation so we provide a premade ones and they are suffixed by `Source`.
 
@@ -154,15 +154,9 @@ for await (const value of result) {
 for (const value of result) {
   console.log(value); // 30, 40, 50
 }
-
-// collect n values
-const values = await result.collect(3); // [30, 40, 50]
-
-// sync collect
-const sync = result.collect(3, { sync: true }); // [30, 40, 50]
 ```
 
-`Source.from(consumable)` wraps any `Consumable` in a `Source` proxy, giving it `.pipe()`,`collect()` and iteration without changing its behaviour. It is also used to expose a read-only view of a `Stream`.
+`Source.from(consumable)` wraps any `Consumable` in a `Source` proxy, giving it `.pipe()` and iteration without changing its behaviour. It is also used to expose a read-only view of a `Stream`.
 
 ### Stream
 
@@ -205,8 +199,8 @@ const stream2 = new Stream({
   // slowestConsumerNext(stream, consumer){}
 });
 
-stream2.pipe(take(3)).pipe(toConsole());
-stream2.pipe(take(3)).pipe(toConsole());
+stream2.pipe(take(3)).pipe(console());
+stream2.pipe(take(3)).pipe(console());
 //hello: consumer_1
 //hello: consumer_1
 //hello: consumer_1
@@ -1039,12 +1033,12 @@ Logs each value to the console with an optional label prefix, then passes it thr
 valuesSource(1, 2, 3).pipe(print("val:")).pipe(listen()); // val: 1, val: 2, val: 3
 ```
 
-#### `toConsole(label?)` — [ref](./API_REF.md#toconsolelabel)
+#### `console(label?)` — [ref](./API_REF.md#toconsolelabel)
 
 Prints each value to the console and eagerly drains the stream via `pump()`.
 
 ```ts
-valuesSource(1, 2, 3).pipe(toConsole("result:")); // result: 1, result: 2, result: 3
+valuesSource(1, 2, 3).pipe(console("result:")); // result: 1, result: 2, result: 3
 ```
 
 ## Protocol

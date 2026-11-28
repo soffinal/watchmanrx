@@ -78,5 +78,5 @@ export * from "./src/transformers/tap";
 export * from "./src/transformers/tap-input";
 export * from "./src/transformers/tap-terminate";
 export * from "./src/transformers/terminate";
-export * from "./src/transformers/to-console";
+export * from "./src/transformers/console";
 export * from "./src/transformers/zip";
