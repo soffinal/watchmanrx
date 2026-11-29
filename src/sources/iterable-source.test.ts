@@ -31,7 +31,7 @@ describe("iterableSource", () => {
     expect(r2).toEqual([1, 2, 3]);
   });
 
-  it("completes after all values are emitted", () => {
+  it("completes after all values are yielded", () => {
     let status: string | undefined;
     iterableSource([1])
       .consume((self, v) => self.next(), {

@@ -41,7 +41,7 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
  *
  * Calls `fn` once, yield the result then completes.
  *
- * @param fn Function called once to produce the emitted value.
+ * @param fn Function called once to produce the yielded value.
  *
  * @example
  * functionSource(() => Math.random()).pipe(listen(console.log));

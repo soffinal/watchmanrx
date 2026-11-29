@@ -6,13 +6,13 @@ import { ValueOfConsumable } from "../core/types";
 
 /**
  * Accumulates all values into a growing array and yields the array reference after each push.
- * The same array instance is mutated and emitted each time for performance.
+ * The same array instance is mutated and yielded each time for performance.
  * Use with {@link last} to get the final collected array.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
  */
-class ScanArray<
+export class ScanArray<
   INPUT extends Consumable.AnyConsumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE[]> {
@@ -44,7 +44,7 @@ class ScanArray<
 
 /**
  * Accumulates all values into a growing array and yields the array reference after each push.
- * The same array instance is mutated and emitted each time for performance.
+ * The same array instance is mutated and yielded each time for performance.
  * Use with {@link last} to get the final collected array.
  *
  * @example

@@ -232,6 +232,7 @@ export namespace Consumer {
   /** Possible lifecycle states of a consumer. */
   export type Status = "active" | "drain" | TerminateReason;
   /** The function called with each delivered value. */
+
   export type Handler<VALUE> = (
     consumer: Consumer<VALUE>,
     value: VALUE,

@@ -667,11 +667,11 @@ $s2.push("b"); // yields [2, 'b']
 
 ### `combine` — yield on any input, use last known for others
 
-`combine` yields every time any input yields. For inputs that haven't emitted yet, it uses the `EMPTY` sentinel. For inputs that have emitted before, it uses their last known value.
+`combine` yields every time any input yields. For inputs that haven't yielded yet, it uses the `EMPTY` sentinel. For inputs that have yielded before, it uses their last known value.
 
 ```typescript
 $s1.pipe(combine($s2)).pipe(listen(console.log));
-$s1.push(1); // yields [1, EMPTY]  — s2 hasn't emitted yet
+$s1.push(1); // yields [1, EMPTY]  — s2 hasn't yielded yet
 $s2.push("a"); // yields [1, 'a']   — uses last known s1 value
 $s1.push(2); // yields [2, 'a']   — uses last known s2 value
 ```
@@ -746,7 +746,7 @@ Use `debounce` when you want to react to the _end_ of a burst of activity.
 
 ### `pace` — enforce a minimum gap between emissions
 
-`pace` ensures at least `ms` milliseconds pass between each emitted value. Unlike `debounce`, it doesn't suppress values — it schedules them. The first value always fires immediately. If the next value arrives before the interval has elapsed, it waits. If it arrives _after_ the interval has already elapsed, it fires immediately — no artificial delay is added.
+`pace` ensures at least `ms` milliseconds pass between each yielded value. Unlike `debounce`, it doesn't suppress values — it schedules them. The first value always fires immediately. If the next value arrives before the interval has elapsed, it waits. If it arrives _after_ the interval has already elapsed, it fires immediately — no artificial delay is added.
 
 This is what distinguishes `pace` from `delay`. `delay` always adds a fixed offset to every value, regardless of when it arrived. `pace` only delays when the source is faster than the interval — if the source is already slow enough, values pass through without any delay at all.
 
@@ -763,7 +763,7 @@ Use `pace` when you want to _spread out_ a fast stream without losing values, an
 
 The library uses a special symbol called `EMPTY` (defined as `Symbol.for('empty')`) to represent the absence of a value. You'll encounter it in two places.
 
-First, in `combine`: when an input hasn't emitted yet, its slot in the tuple is `EMPTY` rather than `undefined`. This is intentional — `undefined` is a valid value that a stream might yield. `EMPTY` is unambiguous.
+First, in `combine`: when an input hasn't yielded yet, its slot in the tuple is `EMPTY` rather than `undefined`. This is intentional — `undefined` is a valid value that a stream might yield. `EMPTY` is unambiguous.
 
 Second, in `first` and `last`: if the stream completes without yielding any values, or if it aborts, these operators yield `EMPTY` rather than nothing. This means your downstream handler always gets called — you just check whether the value is `EMPTY`:
 
@@ -824,7 +824,7 @@ Because it mutates and re-yields the same array reference, it's more memory-effi
 
 ## `terminate` Transformer — Observe the End
 
-`terminate` ignores all values and yields only the termination reason — either `'complete'` or `'abort'` — when the stream ends. It's useful when you care about _when_ something finishes, not _what_ it emitted:
+`terminate` ignores all values and yields only the termination reason — either `'complete'` or `'abort'` — when the stream ends. It's useful when you care about _when_ something finishes, not _what_ it yielded:
 
 ```typescript
 $fetch.pipe(terminate()).pipe(

@@ -6,7 +6,7 @@ import { ValueOfConsumable } from "../core/types";
 /**
  * Rate-limits output to at most one value per `ms` milliseconds.
  * If a value arrives before the window expires, it is scheduled for the next slot.
- * If the value arrives after the window expires, it is emitted directly
+ * If the value arrives after the window expires, it is yielded directly
  * Credit flows backwards to slow the upstream producer.
  *
  * @example
@@ -63,7 +63,7 @@ export class Pace<
 /**
  * Rate-limits output to at most one value per `ms` milliseconds.
  * If a value arrives before the window expires, it is scheduled for the next slot.
- * If the value arrives after the window expires, it is emitted directly
+ * If the value arrives after the window expires, it is yielded directly
  * Credit flows backwards to slow the upstream producer.
  *
  * @param ms Minimum interval in milliseconds between consumed values.

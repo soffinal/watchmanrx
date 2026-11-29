@@ -471,7 +471,7 @@ mergeSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): MergeSource<INPUTS
 
 ### `combineSource(...sources)`
 
-Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet emitted. Terminates when **any** input terminates.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet yielded. Terminates when **any** input terminates.
 
 ```ts
 combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): CombineSource<INPUTS>
@@ -783,7 +783,7 @@ zip<OTHERS extends Consumable[]>(...others: OTHERS)
 
 #### `combine(...others)`
 
-Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet emitted.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet yielded.
 
 ```ts
 combine<OTHERS extends Consumable[]>(...others: OTHERS)
@@ -893,7 +893,7 @@ latest(n: number)
 
 #### `switch$()`
 
-Subscribes to the latest inner `Consumable` emitted by upstream, cancelling the previous one. Non-`Consumable` values pass through directly.
+Subscribes to the latest inner `Consumable` yielded by upstream, cancelling the previous one. Non-`Consumable` values pass through directly.
 
 ```ts
 switch$();

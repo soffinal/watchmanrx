@@ -6,7 +6,7 @@ import { ValueOfConsumable, SizedArray } from "../core/types";
 /**
  * Collects values into fixed-size sliding-window arrays.
  * A new buffer starts every `startBufferEvery` values (defaults to `size`, i.e. non-overlapping).
- * Incomplete buffers are emitted on stream completion.
+ * Incomplete buffers are yielded on stream completion.
  *
  * @example
  * valuesSource(1,2,3,4,5).pipe(buffer(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
@@ -68,7 +68,7 @@ export class Buffer<
 /**
  * Collects values into fixed-size sliding-window arrays.
  * A new buffer starts every `startBufferEvery` values (defaults to `size`, i.e. non-overlapping).
- * Incomplete buffers are emitted on stream completion.
+ * Incomplete buffers are yielded on stream completion.
  *
  * @param size Number of values per buffer.
  * @param startBufferEvery How often to start a new buffer (default = `size`).
