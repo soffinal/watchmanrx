@@ -35,7 +35,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   private _handler: Consumer.Handler<VALUE>;
   /** Consumer options including queue factory, lifecycle hooks, and credit callbacks. */
   private _options: Consumer.Options<VALUE>;
-  private _events: Consumer.Events<VALUE>;
   /** Current lifecycle status of this consumer. */
   private _status: Consumer.Status;
   /** Internal queue for values received without available credit. */
@@ -45,8 +44,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
 
   /** Optional cleanup function returned by the `init` option. */
   private _initCleanup?: Consumer.InitCleanup;
-
-  private _inProcessValue: VALUE | Empty;
 
   constructor(
     handler: Consumer.Handler<VALUE>,
@@ -58,13 +55,11 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
     this._name = `${options?.name ?? "consumer"}_${Consumer._refCount}`;
     this._handler = handler;
     this._options = options ?? {};
-    this._events = {};
     this._status = "active";
     this._queue = undefined;
     this._credit = 0;
 
     this._initCleanup = this._options?.init?.(this);
-    this._inProcessValue = EMPTY;
   }
 
   /** Terminates the consumer with `"complete"` when used with `await using` keyword. */
@@ -124,70 +119,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   get credit(): number {
     return this._credit;
   }
-  /** The value currently used by the handler */
-  get inProcessValue(): VALUE | typeof EMPTY {
-    return this._inProcessValue;
-  }
-  /** Yields value when consumer receive it */
-  get $push(): Source<VALUE> {
-    return Source.from(
-      (this._events.$push ??= new Stream<VALUE>({
-        lastConsumerLeft: () => (this._events.$push = undefined),
-      })),
-    );
-  }
-  /** Yields value when it consumer start consume it */
-  get $beforeConsuming(): Source<VALUE> {
-    return Source.from(
-      (this._events.$beforeConsuming ??= new Stream<VALUE>({
-        lastConsumerLeft: () => (this._events.$beforeConsuming = undefined),
-      })),
-    );
-  }
-  /** Yields value when consumer finish consume it */
-  get $afterConsuming(): Source<VALUE> {
-    return Source.from(
-      (this._events.$afterConsuming ??= new Stream<VALUE>({
-        lastConsumerLeft: () => (this._events.$afterConsuming = undefined),
-      })),
-    );
-  }
-  /** Yields undefined when consumer is ready for next value
-   * in this case the {@link Queue} is exhausted
-   */
-  get $next(): Source<void> {
-    return Source.from(
-      (this._events.$next ??= new Stream<void>({
-        lastConsumerLeft: () => (this._events.$next = undefined),
-      })),
-    );
-  }
-  /** Yields undefined when consumer switch to drain mode  */
-  get $drain(): Source<void> {
-    return Source.from(
-      (this._events.$drain ??= new Stream<void>({
-        lastConsumerLeft: () => (this._events.$drain = undefined),
-      })),
-    );
-  }
-  /**
-   * Yields the {@link TerminateReason} when the consumer terminates.
-   * Late {@link Consumer}s created receive the reason immediately if already terminated.
-   */
-  get $terminate(): Source<TerminateReason> {
-    return Source.from(
-      (this._events.$terminate ??= new Stream<TerminateReason>({
-        lastConsumerLeft: () => (this._events.$terminate = undefined),
-        consumerJoin: (s, c) => {
-          if (this._status === "abort" || this._status === "complete") {
-            c.push(this._status).next();
-            c.terminate(this._status);
-            s.terminate(this._status);
-          }
-        },
-      })),
-    );
-  }
+
   /**
    * Delivers a value to this consumer.
    * If credit is available and the queue is empty, the handler is called immediately.
@@ -197,17 +129,12 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
    */
   push(value: VALUE): this {
     if (this._credit > 0 && !this._queue?.size) {
-      this._inProcessValue = value;
-      this._options.beforeConsuming?.(this, value);
-      this._events.$beforeConsuming?.push(value);
       this._handler(this, value);
       this._credit--;
     } else {
       (this._queue ??=
         this._options.queueFactory?.() ?? new DefaultQueue()).enqueue(value);
     }
-    this._options.push?.(this, value);
-    this._events.$push?.push(value);
     return this;
   }
   /**This is for inline values to push
@@ -236,15 +163,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
     this._credit++;
 
     if (!this._queue?.size) {
-      if (this._inProcessValue !== EMPTY) {
-        const value = this._inProcessValue;
-        this._inProcessValue = EMPTY;
-        this._options.afterConsuming?.(this, value);
-        this._events.$afterConsuming?.push(value);
-      }
       this._options.next?.(this);
-      this._events.$next?.push();
-
       return this;
     }
 
@@ -259,13 +178,9 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
           this.terminate("complete");
         } else {
           this._options.next?.(this);
-          this._events.$next?.push();
         }
         break;
       }
-      this._inProcessValue = value;
-      this._options.beforeConsuming?.(this, value);
-      this._events.$beforeConsuming?.push(value);
       this._handler(this, value);
       this._credit--;
     }
@@ -292,28 +207,19 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
     } else if (this._queue?.size) {
       this._status = "drain";
       this._options.drain?.(this);
-      this._events.$drain?.push();
       return this;
     } else {
       this.next = this.terminate = EMPTY_THIS_FUNCTION;
       this._status = "complete";
     }
 
-    if (this._inProcessValue !== EMPTY) {
-      const value = this._inProcessValue;
-      this._inProcessValue = EMPTY;
-      this._options.afterConsuming?.(this, value);
-      this._events.$afterConsuming?.push(value);
-    }
-
     this._initCleanup?.(reason);
 
     this._options.terminate?.(this, reason);
-    this._events.$terminate?.push(reason);
 
     this._queue = undefined;
 
-    this._options = this._events = {};
+    this._options = {};
 
     this._handler = EMPTY_FUNCTION;
 
@@ -341,19 +247,8 @@ export namespace Consumer {
     name?: string;
     queueFactory?: () => Queue<VALUE>;
     init?: (consumer: Consumer<VALUE>) => undefined | InitCleanup;
-    push?: (consumer: Consumer<VALUE>, value: VALUE) => void;
-    beforeConsuming?: (consumer: Consumer<VALUE>, value: VALUE) => void;
-    afterConsuming?: (consumer: Consumer<VALUE>, value: VALUE) => void;
     next?: (consumer: Consumer<VALUE>) => void;
     drain?: (consumer: Consumer<VALUE>) => void;
     terminate?: (consumer: Consumer<VALUE>, reason: TerminateReason) => void;
   }
-  export type Events<VALUE> = {
-    $push?: Stream<VALUE>;
-    $beforeConsuming?: Stream<VALUE>;
-    $afterConsuming?: Stream<VALUE>;
-    $next?: Stream<void>;
-    $drain?: Stream<void>;
-    $terminate?: Stream<TerminateReason>;
-  };
 }
