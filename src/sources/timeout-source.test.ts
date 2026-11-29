@@ -3,7 +3,7 @@ import { timeoutSource } from "./timeout-source";
 import { listen } from "../transformers/listen";
 
 describe("timeoutSource", () => {
-  it("emits a value after the specified delay", async () => {
+  it("yields a value after the specified delay", async () => {
     const results: string[] = [];
     await new Promise<void>((done) => {
       timeoutSource(30, "hello").pipe(
@@ -16,7 +16,7 @@ describe("timeoutSource", () => {
     expect(results).toEqual(["hello"]);
   });
 
-  it("emits undefined when no value is provided", async () => {
+  it("yields undefined when no value is provided", async () => {
     let result: any = "not-set";
     await new Promise<void>((done) => {
       timeoutSource(20).pipe(
@@ -29,7 +29,7 @@ describe("timeoutSource", () => {
     expect(result).toBeUndefined();
   });
 
-  it("completes after emitting", async () => {
+  it("completes after yielding", async () => {
     let status: string | undefined;
     await new Promise<void>((done) => {
       timeoutSource(20, 1)
@@ -44,7 +44,7 @@ describe("timeoutSource", () => {
     expect(status).toBe("complete");
   });
 
-  it("emits only once", async () => {
+  it("yields only once", async () => {
     const results: number[] = [];
     await new Promise<void>((done) => {
       timeoutSource(20, 42).pipe(

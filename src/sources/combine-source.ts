@@ -5,7 +5,7 @@ import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the value or {@link EMPTY} from each input whenever any input emits.
+ * Yields the value or {@link EMPTY} from each input whenever any input yields.
  * To get the CombineLatest behvior,  pipe `latest` to each input before passing it to this transformer .
  * Unlike `zip`, does not wait for all inputs to have a value — uses the last known value or {@link EMPTY} .
  * Terminate when any of the inputs terminate.
@@ -75,7 +75,7 @@ export class CombineSource<
 }
 
 /**
- * Emits the value or {@link EMPTY} from each input whenever any input emits.
+ * Yields the value or {@link EMPTY} from each input whenever any input yields.
  * To get the CombineLatest behvior,  pipe `latest` to each input before passing it to this transformer .
  * Unlike `zip`, does not wait for all inputs to have a value — uses the last known value or {@link EMPTY} .
  * Terminate when any of the inputs terminate.

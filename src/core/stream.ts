@@ -101,7 +101,7 @@ export class Stream<VALUE>
   get status(): Stream.Status {
     return this._status;
   }
-  /** Emits every value passed to {@link push}. */
+  /** Yields every value passed to {@link push}. */
   get $push(): Source<VALUE> {
     return Source.from(
       (this._events.$push ??= new Stream<VALUE>({
@@ -109,7 +109,7 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits the fastest {@link Consumer} that called `next()`. */
+  /** Yields the fastest {@link Consumer} that called `next()`. */
   get $fastestConsumerNext(): Source<Consumer<VALUE>> {
     return Source.from(
       (this._events.$fastestConsumerNext ??= new Stream<Consumer<VALUE>>({
@@ -125,7 +125,7 @@ export class Stream<VALUE>
     );
   }
 
-  /** Emits every {@link Consumer} created via {@link consume}. */
+  /** Yields every {@link Consumer} created via {@link consume}. */
   get $consumerJoin(): Source<Consumer<VALUE>> {
     return Source.from(
       (this._events.$consumerJoin ??= new Stream<Consumer<VALUE>>({
@@ -133,7 +133,7 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits every {@link Consumer} terminated independently or terminated by the stream termination. */
+  /** Yields every {@link Consumer} terminated independently or terminated by the stream termination. */
   get $consumerLeft(): Source<Consumer<VALUE>> {
     return Source.from(
       (this._events.$consumerLeft ??= new Stream<Consumer<VALUE>>({
@@ -141,7 +141,7 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits the first {@link Consumer} created when the stream had no consumers. */
+  /** Yields the first {@link Consumer} created when the stream had no consumers. */
   get $firstConsumerJoin(): Source<Consumer<VALUE>> {
     return Source.from(
       (this._events.$firstConsumerJoin ??= new Stream<Consumer<VALUE>>({
@@ -149,7 +149,7 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits the last {@link Consumer} to leave when the stream becomes empty. */
+  /** Yields the last {@link Consumer} to leave when the stream becomes empty. */
   get $lastConsumerLeft(): Source<Consumer<VALUE>> {
     return Source.from(
       (this._events.$lastConsumerLeft ??= new Stream<Consumer<VALUE>>({
@@ -157,7 +157,7 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits `void` when the stream enters the drain state. */
+  /** Yields `void` when the stream enters the drain state. */
   get $drain(): Source<void> {
     return Source.from(
       (this._events.$drain ??= new Stream<void>({
@@ -166,7 +166,7 @@ export class Stream<VALUE>
     );
   }
   /**
-   * Emits the {@link TerminateReason} when the stream terminates.
+   * Yields the {@link TerminateReason} when the stream terminates.
    * Late {@link Consumer}s created receive the reason immediately if already terminated.
    */
   get $terminate(): Source<TerminateReason> {

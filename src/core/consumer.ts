@@ -128,7 +128,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   get inProcessValue(): VALUE | typeof EMPTY {
     return this._inProcessValue;
   }
-  /** Emits value when consumer receive it */
+  /** Yields value when consumer receive it */
   get $push(): Source<VALUE> {
     return Source.from(
       (this._events.$push ??= new Stream<VALUE>({
@@ -136,7 +136,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
       })),
     );
   }
-  /** Emits value when it consumer start consume it */
+  /** Yields value when it consumer start consume it */
   get $beforeConsuming(): Source<VALUE> {
     return Source.from(
       (this._events.$beforeConsuming ??= new Stream<VALUE>({
@@ -144,7 +144,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
       })),
     );
   }
-  /** Emits value when consumer finish consume it */
+  /** Yields value when consumer finish consume it */
   get $afterConsuming(): Source<VALUE> {
     return Source.from(
       (this._events.$afterConsuming ??= new Stream<VALUE>({
@@ -152,7 +152,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
       })),
     );
   }
-  /** Emits undefined when consumer is ready for next value
+  /** Yields undefined when consumer is ready for next value
    * in this case the {@link Queue} is exhausted
    */
   get $next(): Source<void> {
@@ -162,7 +162,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
       })),
     );
   }
-  /** Emits undefined when consumer switch to drain mode  */
+  /** Yields undefined when consumer switch to drain mode  */
   get $drain(): Source<void> {
     return Source.from(
       (this._events.$drain ??= new Stream<void>({
@@ -171,7 +171,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
     );
   }
   /**
-   * Emits the {@link TerminateReason} when the consumer terminates.
+   * Yields the {@link TerminateReason} when the consumer terminates.
    * Late {@link Consumer}s created receive the reason immediately if already terminated.
    */
   get $terminate(): Source<TerminateReason> {

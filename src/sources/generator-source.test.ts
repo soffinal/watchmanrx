@@ -3,7 +3,7 @@ import { generatorSource } from "./generator-source";
 import { listen } from "../transformers/listen";
 
 describe("generatorSource", () => {
-  it("emits values yielded by the generator", () => {
+  it("yields values yielded by the generator", () => {
     const results: number[] = [];
     generatorSource(function* () {
       yield 1;
@@ -38,7 +38,7 @@ describe("generatorSource", () => {
     expect(status).toBe("complete");
   });
 
-  it("emits nothing for empty generator", () => {
+  it("yields nothing for empty generator", () => {
     const results: number[] = [];
     generatorSource<number>(function* () {}).pipe(
       listen((v) => results.push(v)),

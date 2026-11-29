@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { TerminateReason } from "../core/types";
 
 /**
- * Emits the termination reason when the stream completes or aborts, ignoring all values.
+ * Yields the termination reason when the stream completes or aborts, ignoring all values.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'
@@ -33,7 +33,7 @@ export class Terminate<
 }
 
 /**
- * Emits the termination reason when the stream completes or aborts, ignoring all values.
+ * Yields the termination reason when the stream completes or aborts, ignoring all values.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'

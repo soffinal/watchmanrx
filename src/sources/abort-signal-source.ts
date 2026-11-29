@@ -2,8 +2,8 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
- * Emits once when the given `AbortSignal` is aborted, then completes.
- * If the signal is already aborted at subscription time, emits immediately.
+ * Yields once when the given `AbortSignal` is aborted, then completes.
+ * If the signal is already aborted at subscription time, yields immediately.
  *
  * @example
  * const controller = new AbortController();
@@ -52,8 +52,8 @@ export class AbortSignalSource extends Source<void> {
 }
 
 /**
- * Emits once when the given `AbortSignal` is aborted, then completes.
- * If the signal is already aborted at subscription time, emits immediately.
+ * Yields once when the given `AbortSignal` is aborted, then completes.
+ * If the signal is already aborted at subscription time, yields immediately.
  *
  * @param signal The `AbortSignal` to observe.
  *

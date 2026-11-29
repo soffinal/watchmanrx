@@ -2,8 +2,8 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
- * Emits once when the given object is garbage collected via `FinalizationRegistry`.
- * If the object is already collected at subscription time, emits immediately.
+ * Yields once when the given object is garbage collected via `FinalizationRegistry`.
+ * If the object is already collected at subscription time, yields immediately.
  *
  * @example
  * let obj: object | null = {};
@@ -51,8 +51,8 @@ export class GCTokenSource extends Source<void> {
 }
 
 /**
- * Emits once when the given object is garbage collected via `FinalizationRegistry`.
- * If the object is already collected at subscription time, emits immediately.
+ * Yields once when the given object is garbage collected via `FinalizationRegistry`.
+ * If the object is already collected at subscription time, yields immediately.
  *
  * @param token The object to watch for garbage collection.
  *

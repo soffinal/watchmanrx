@@ -20,7 +20,7 @@ describe("skip", () => {
     expect(results).toEqual([1, 2, 3]);
   });
 
-  it("skip more than available emits nothing", () => {
+  it("skip more than available yields nothing", () => {
     const results: number[] = [];
     valuesSource(1, 2)
       .pipe(skip(10))

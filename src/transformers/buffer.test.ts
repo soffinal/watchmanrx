@@ -15,7 +15,7 @@ describe("buffer", () => {
     ]);
   });
 
-  it("emits partial buffer on completion", () => {
+  it("yields partial buffer on completion", () => {
     const results: number[][] = [];
     valuesSource(1, 2, 3, 4, 5)
       .pipe(buffer(2))
@@ -35,7 +35,7 @@ describe("buffer", () => {
     expect(results[1]).toEqual([2, 3, 4]);
   });
 
-  it("emits single buffer when size >= stream length", () => {
+  it("yields single buffer when size >= stream length", () => {
     const results: number[][] = [];
     valuesSource(1, 2)
       .pipe(buffer(5))

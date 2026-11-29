@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { asyncIterableSource } from "./async-iterable-source";
 
 describe("asyncIterableSource", () => {
-  it("emits values from an async iterable", async () => {
+  it("yields values from an async iterable", async () => {
     const results: number[] = [];
 
     const iterable: AsyncIterable<number> = {

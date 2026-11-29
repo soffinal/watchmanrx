@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Takes values until the notifier emits, then terminates.
+ * Takes values until the notifier yields, then terminates.
  *
  * @example
  * const stop = timeoutSource(1000);
@@ -52,9 +52,9 @@ export class TakeUntil<
   }
 }
 /**
- * Takes values until the notifier emits, then terminates.
+ * Takes values until the notifier yields, then terminates.
  *
- * @param $notifier Terminates when this emits.
+ * @param $notifier Terminates when this yields.
  *
  * @example
  * const stop = timeoutSource(1000);

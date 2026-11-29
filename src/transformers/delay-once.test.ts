@@ -23,7 +23,7 @@ describe("delayOnce", () => {
     expect(timestamps[2] - timestamps[0]).toBeLessThan(30);
   });
 
-  it("emits all values in order", async () => {
+  it("yields all values in order", async () => {
     const results: number[] = [];
     await new Promise<void>((done) => {
       valuesSource(1, 2, 3)

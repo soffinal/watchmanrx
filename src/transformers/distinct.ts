@@ -83,7 +83,7 @@ export class Distinct<
  * and a `$flushes` notifier to reset the seen-set.
  *
  * @param keySelector Optional function to derive the comparison key.
- * @param $flushes Optional notifier that resets the seen-set when it emits.
+ * @param $flushes Optional notifier that resets the seen-set when it yields.
  *
  * @example
  * valuesSource(1, 1, 2, 2, 3).pipe(distinct()).pipe(listen(console.log)); // 1, 2, 3

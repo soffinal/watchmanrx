@@ -4,8 +4,8 @@ import { Source } from "../core/source";
 import { last } from "./last";
 
 /**
- * Emits the running minimum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running minimum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe {@link last} transformer after it.
  *
@@ -35,8 +35,8 @@ export class Min<INPUT extends Consumable<number>> extends Source<number> {
 }
 
 /**
- * Emits the running minimum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running minimum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe {@link last} transformer after it.
  *

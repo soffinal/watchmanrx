@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Emits `true`  when the predicate is true for all values.
+ * Yields `true`  when the predicate is true for all values.
  * and `false` when the first predicate check is falsy.
  *
  * @example
@@ -49,7 +49,7 @@ export class Every<
   }
 }
 /**
- * Emits `true`  when the predicate is true for all values.
+ * Yields `true`  when the predicate is true for all values.
  * and `false` when the first predicate check is falsy.
  *
  * @param predicate Condition each value must satisfy.

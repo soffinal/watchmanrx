@@ -5,7 +5,7 @@ import { listen } from "./listen";
 import { Stream } from "../core/stream";
 
 describe("terminate", () => {
-  it("emits complete reason when stream completes", () => {
+  it("yields complete reason when stream completes", () => {
     let result: any;
     valuesSource(1, 2, 3)
       .pipe(terminate())
@@ -13,7 +13,7 @@ describe("terminate", () => {
     expect(result).toBe("complete");
   });
 
-  it("emits abort reason when stream aborts", () => {
+  it("yields abort reason when stream aborts", () => {
     let result: any;
     const source = new Stream<number>();
     source.pipe(terminate()).pipe(listen((v) => (result = v)));
@@ -21,7 +21,7 @@ describe("terminate", () => {
     expect(result).toBe("abort");
   });
 
-  it("ignores all values — only emits on termination", () => {
+  it("ignores all values — only yields on termination", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(terminate())
@@ -29,7 +29,7 @@ describe("terminate", () => {
     expect(results).toEqual(["complete"]);
   });
 
-  it("emits exactly once", () => {
+  it("yields exactly once", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3, 4, 5)
       .pipe(terminate())

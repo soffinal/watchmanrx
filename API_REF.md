@@ -67,7 +67,7 @@ new Consumer<VALUE>(handler: Consumer.Handler<VALUE>, options?: Consumer.Options
 
 **Event Sources**
 
-| Source             | Emits                                          |
+| Source             | Yields                                         |
 | ------------------ | ---------------------------------------------- |
 | `$push`            | Every value delivered                          |
 | `$beforeConsuming` | Every value just before handler runs           |
@@ -161,7 +161,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 **Event Sources**
 
-| Source                 | Emits                                     |
+| Source                 | Yields                                    |
 | ---------------------- | ----------------------------------------- |
 | `$push`                | Every pushed value                        |
 | `$fastestConsumerNext` | The fastest consumer that called `next()` |
@@ -277,7 +277,7 @@ signal<VALUE>(options?: Stream.Options<VALUE>): Signal<VALUE>
 ```ts
 const sig = new Signal<string>();
 sig.pipe(listen(console.log));
-sig.push("done"); // emits then terminates
+sig.push("done"); // yields then terminates
 ```
 
 ---
@@ -311,7 +311,7 @@ All sources extend `Source<VALUE>` and support `.pipe()`, and iteration. Sources
 
 ### `valuesSource(...values)` — Replayable
 
-Emits a fixed list of values then completes.
+Yields a fixed list of values then completes.
 
 ```ts
 valuesSource<VALUES extends [any, ...any[]]>(...values: VALUES): IterableSource<VALUE>
@@ -381,7 +381,7 @@ asyncIteratorSource<VALUE>(asyncIterator: AsyncIterator<VALUE> | (() => AsyncIte
 
 ### `functionSource(fn)` — Replayable
 
-Calls `fn` once, emits the result, then completes.
+Calls `fn` once, yields the result, then completes.
 
 ```ts
 functionSource<VALUE>(fn: (...args: any[]) => VALUE): FunctionSource<VALUE>
@@ -391,7 +391,7 @@ functionSource<VALUE>(fn: (...args: any[]) => VALUE): FunctionSource<VALUE>
 
 ### `rangeSource(start, end)` — Replayable
 
-Emits integers from `start` (inclusive) to `end` (exclusive).
+Yields integers from `start` (inclusive) to `end` (exclusive).
 
 ```ts
 rangeSource(start: number, end: number): RangeSource
@@ -401,7 +401,7 @@ rangeSource(start: number, end: number): RangeSource
 
 ### `intervalSource(ms)` — Replayable
 
-Emits an incrementing counter every `ms` ms via `setInterval`. Never completes on its own.
+Yields an incrementing counter every `ms` ms via `setInterval`. Never completes on its own.
 
 ```ts
 intervalSource<MS extends number>(ms: MS): IntervalSource<MS>
@@ -411,7 +411,7 @@ intervalSource<MS extends number>(ms: MS): IntervalSource<MS>
 
 ### `timeoutSource(ms, value?)` — Replayable
 
-Emits a single value after `ms` ms via `setTimeout`, then completes.
+Yields a single value after `ms` ms via `setTimeout`, then completes.
 
 ```ts
 timeoutSource<MS extends number, VALUE = void>(ms: MS, value?: VALUE): TimeoutSource<MS, VALUE>
@@ -421,7 +421,7 @@ timeoutSource<MS extends number, VALUE = void>(ms: MS, value?: VALUE): TimeoutSo
 
 ### `eventTargetSource(target, eventType)`
 
-Emits DOM events from an `EventTarget`. New listener per consumer, removed on termination.
+Yields DOM events from an `EventTarget`. New listener per consumer, removed on termination.
 
 ```ts
 eventTargetSource<EVENT_TYPE>(target: EventTarget, eventType: EVENT_TYPE): EventTargetSource<EVENT_TYPE>
@@ -431,7 +431,7 @@ eventTargetSource<EVENT_TYPE>(target: EventTarget, eventType: EVENT_TYPE): Event
 
 ### `abortSignalSource(signal)`
 
-Emits once when the `AbortSignal` is aborted, then completes. Emits immediately if already aborted.
+Yields once when the `AbortSignal` is aborted, then completes. Yields immediately if already aborted.
 
 ```ts
 abortSignalSource(signal: AbortSignal): AbortSignalSource
@@ -451,7 +451,7 @@ abortControllerSource(controller: AbortController): AbortControllerSource
 
 ### `gcTokenSource(token)`
 
-Emits once when the object is garbage collected via `FinalizationRegistry`.
+Yields once when the object is garbage collected via `FinalizationRegistry`.
 
 ```ts
 gcTokenSource(token: object): GCTokenSource
@@ -471,7 +471,7 @@ mergeSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): MergeSource<INPUTS
 
 ### `combineSource(...sources)`
 
-Emits a tuple of latest values whenever any input emits. Uses `EMPTY` for inputs not yet emitted. Terminates when **any** input terminates.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet emitted. Terminates when **any** input terminates.
 
 ```ts
 combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): CombineSource<INPUTS>
@@ -483,7 +483,7 @@ combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): CombineSource<IN
 
 ### `zipSource(...sources)`
 
-Emits a tuple only when all inputs have provided a new value. Terminates when **any** input terminates.
+Yields a tuple only when all inputs have provided a new value. Terminates when **any** input terminates.
 
 ```ts
 zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): ZipSource<INPUTS>
@@ -491,7 +491,7 @@ zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): ZipSource<INPUTS>
 
 | Property | Description                                               |
 | -------- | --------------------------------------------------------- |
-| `$rest`  | Source emitting unmatched values remaining at termination |
+| `$rest`  | Source yielding unmatched values remaining at termination |
 
 ---
 
@@ -548,7 +548,7 @@ takeWhile<VALUE>(predicate: (value: VALUE) => boolean)
 
 #### `takeUntil($notifier)`
 
-Takes values until the notifier emits, then terminates.
+Takes values until the notifier yields, then terminates.
 
 ```ts
 takeUntil($notifier: Consumable)
@@ -578,7 +578,7 @@ skipWhile<VALUE>(predicate: (value: VALUE) => boolean)
 
 #### `skipUntil($notifier)`
 
-Skips all values until the notifier emits, then passes all through.
+Skips all values until the notifier yields, then passes all through.
 
 ```ts
 skipUntil($notifier: Consumable)
@@ -598,7 +598,7 @@ distinct<VALUE, KEY>(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable)
 
 #### `first(predicate?)`
 
-Emits the first value (or first matching predicate) then terminates. Emits `EMPTY` if source completes without a match.
+Yields the first value (or first matching predicate) then terminates. Yields `EMPTY` if source completes without a match.
 
 ```ts
 first<VALUE>(predicate?: (value: VALUE, index: number) => boolean)
@@ -608,7 +608,7 @@ first<VALUE>(predicate?: (value: VALUE, index: number) => boolean)
 
 #### `last()`
 
-Emits the last value when source completes. Emits `EMPTY` if source completes without emitting.
+Yields the last value when source completes. Yields `EMPTY` if source completes without yielding.
 
 ```ts
 last();
@@ -660,7 +660,7 @@ flat$(depth?: number)
 
 #### `scan(seed, reducer)`
 
-Accumulates with a reducer, emitting the running accumulator after each value.
+Accumulates with a reducer, yielding the running accumulator after each value.
 
 ```ts
 scan<ACC, VALUE>(acc: ACC, reducer: (acc: ACC, value: VALUE) => ACC)
@@ -680,7 +680,7 @@ scanArray();
 
 #### `resolve(concurrency?)`
 
-Resolves a stream of `Promise`s. Emits resolved values or `Error<reason>` for rejections. Default concurrency `1`.
+Resolves a stream of `Promise`s. Yields resolved values or `Error<reason>` for rejections. Default concurrency `1`.
 
 ```ts
 resolve(concurrency?: number)
@@ -690,7 +690,7 @@ resolve(concurrency?: number)
 
 #### `safe(fn)`
 
-Wraps a transformer pipeline in try/catch. On error emits `Error<thrown>` instead of crashing.
+Wraps a transformer pipeline in try/catch. On error yields `Error<thrown>` instead of crashing.
 
 ```ts
 safe<INPUT, OUTPUT>(fn: ($input: INPUT) => OUTPUT)
@@ -704,18 +704,18 @@ Wraps each value with a shared mutable context: `{ value, context }`.
 
 ```ts
 context<INPUT, CTX>(context: CTX)
-// emits: { value: VALUE; context: CTX }
+// yields: { value: VALUE; context: CTX }
 ```
 
 ---
 
 ### Aggregation
 
-All aggregation transformers emit a running value after each input. Pipe `last()` to get only the final result.
+All aggregation transformers yield a running value after each input. Pipe `last()` to get only the final result.
 
 #### `count()`
 
-Emits the running count.
+Yields the running count.
 
 ```ts
 count();
@@ -723,7 +723,7 @@ count();
 
 #### `sum()`
 
-Emits the running sum (numeric source).
+Yields the running sum (numeric source).
 
 ```ts
 sum();
@@ -731,7 +731,7 @@ sum();
 
 #### `min()`
 
-Emits the running minimum (numeric source).
+Yields the running minimum (numeric source).
 
 ```ts
 min();
@@ -739,7 +739,7 @@ min();
 
 #### `max()`
 
-Emits the running maximum (numeric source).
+Yields the running maximum (numeric source).
 
 ```ts
 max();
@@ -747,7 +747,7 @@ max();
 
 #### `every(predicate)`
 
-Emits `true` while all values satisfy the predicate. Emits `false` and terminates on first failure.
+Yields `true` while all values satisfy the predicate. Yields `false` and terminates on first failure.
 
 ```ts
 every<VALUE>(predicate: (value: VALUE, index: number) => boolean)
@@ -755,7 +755,7 @@ every<VALUE>(predicate: (value: VALUE, index: number) => boolean)
 
 #### `batch(size)`
 
-Collects values into arrays of up to `size`. Emits partial batch on completion.
+Collects values into arrays of up to `size`. Yields partial batch on completion.
 
 ```ts
 batch(size: number)
@@ -771,7 +771,7 @@ buffer<SIZE extends number>(size: SIZE, startBufferEvery?: number)
 
 #### `zip(...others)`
 
-Combines values pairwise into tuples. Emits only when all inputs have a new value. Terminates when any input terminates.
+Combines values pairwise into tuples. Yields only when all inputs have a new value. Terminates when any input terminates.
 
 ```ts
 zip<OTHERS extends Consumable[]>(...others: OTHERS)
@@ -783,7 +783,7 @@ zip<OTHERS extends Consumable[]>(...others: OTHERS)
 
 #### `combine(...others)`
 
-Emits a tuple of latest values whenever any input emits. Uses `EMPTY` for inputs not yet emitted.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet emitted.
 
 ```ts
 combine<OTHERS extends Consumable[]>(...others: OTHERS)
@@ -803,7 +803,7 @@ merge<OTHERS extends Consumable[]>(...others: OTHERS)
 
 #### `debounce(ms)`
 
-Emits the latest value only after `ms` ms of silence. Each new value resets the timer.
+Yields the latest value only after `ms` ms of silence. Each new value resets the timer.
 
 ```ts
 debounce(ms: number)
@@ -945,7 +945,7 @@ listen<VALUE>(callback?: (value: VALUE) => void)
 
 #### `terminate()`
 
-Ignores all values. Emits the termination reason (`"complete"` or `"abort"`) as a single value when the stream ends.
+Ignores all values. Yields the termination reason (`"complete"` or `"abort"`) as a single value when the stream ends.
 
 ```ts
 terminate();

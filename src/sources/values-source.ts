@@ -4,7 +4,7 @@ import { iterableSource, type IterableSource } from "./iterable-source";
 /**
  * `Replayable`
  *
- * Emits a fixed list of values then completes. Shorthand for `iterableSource(values)`.
+ * Yields a fixed list of values then completes. Shorthand for `iterableSource(values)`.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(listen(console.log)); // 1, 2, 3

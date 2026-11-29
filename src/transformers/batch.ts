@@ -5,7 +5,7 @@ import { ValueOfConsumable } from "../core/types";
 
 /**
  * Collects values into arrays of up to `size`. Unlike `buffer`, it does not use sliding windows.
- * Emits any remaining values as a partial batch on stream completion.
+ * Yields any remaining values as a partial batch on stream completion.
  *
  * @example
  * valuesSource(1,2,3,4,5).pipe(batch(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
@@ -57,7 +57,7 @@ export class Batch<
 }
 /**
  * Collects values into arrays of up to `size`. Unlike `buffer`, it does not use sliding windows.
- * Emits any remaining values as a partial batch on stream completion.
+ * Yields any remaining values as a partial batch on stream completion.
  *
  * @param size Maximum number of values per batch.
  *

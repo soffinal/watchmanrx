@@ -5,7 +5,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the primary input (`$input`) terminates.
  *
  * @example
@@ -79,7 +79,7 @@ export class Merge<
 }
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the primary input (`$input`) terminates.
  *
  * @param others Additional streams to merge with the input.

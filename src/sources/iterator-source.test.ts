@@ -4,7 +4,7 @@ import { iteratorSource } from "./iterator-source";
 import { listen } from "../transformers/listen";
 
 describe("iteratorSource", () => {
-  it("emits values from an iterator", () => {
+  it("yields values from an iterator", () => {
     const results: number[] = [];
     iteratorSource([1, 2, 3].values()).pipe(listen((v) => results.push(v)));
     expect(results).toEqual([1, 2, 3]);
@@ -28,7 +28,7 @@ describe("iteratorSource", () => {
     expect(status).toBe("complete");
   });
 
-  it("emits nothing for empty iterator", () => {
+  it("yields nothing for empty iterator", () => {
     const results: number[] = [];
     iteratorSource<number>([].values()).pipe(listen((v) => results.push(v)));
     expect(results).toEqual([]);

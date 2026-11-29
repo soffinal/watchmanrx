@@ -9,7 +9,9 @@ describe("pace", () => {
     const timestamps: number[] = [];
     const start = Date.now();
 
-    source.pipe(pace(60)).pipe(listen(() => timestamps.push(Date.now() - start)));
+    source
+      .pipe(pace(60))
+      .pipe(listen(() => timestamps.push(Date.now() - start)));
 
     source.push(1);
     source.push(2);
@@ -22,12 +24,14 @@ describe("pace", () => {
     expect(timestamps[1] - timestamps[0]).toBeGreaterThanOrEqual(50);
   });
 
-  it("emits first value immediately", async () => {
+  it("yields first value immediately", async () => {
     const source = new Stream<number>();
     const timestamps: number[] = [];
     const start = Date.now();
 
-    source.pipe(pace(100)).pipe(listen(() => timestamps.push(Date.now() - start)));
+    source
+      .pipe(pace(100))
+      .pipe(listen(() => timestamps.push(Date.now() - start)));
     source.push(1);
 
     await new Promise((r) => setTimeout(r, 20));

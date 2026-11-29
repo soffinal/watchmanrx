@@ -5,7 +5,7 @@ import { Stream } from "../core/stream";
 import { EMPTY } from "../core/consts";
 
 describe("zip", () => {
-  it("emits tuples when all inputs have a value", () => {
+  it("yields tuples when all inputs have a value", () => {
     const s1 = new Stream<number>();
     const s2 = new Stream<string>();
     const results: any[] = [];
@@ -23,7 +23,7 @@ describe("zip", () => {
     ]);
   });
 
-  it("does not emit until all inputs have a value", () => {
+  it("does not yield until all inputs have a value", () => {
     const s1 = new Stream<number>();
     const s2 = new Stream<string>();
     const results: any[] = [];
@@ -36,7 +36,7 @@ describe("zip", () => {
     expect(results).toEqual([[1, "a"]]);
   });
 
-  it("emits remaining unmatched values on $rest", () => {
+  it("yields remaining unmatched values on $rest", () => {
     const s1 = new Stream<number>();
     const s2 = new Stream<string>();
     const rest: any[] = [];

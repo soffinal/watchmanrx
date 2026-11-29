@@ -7,7 +7,7 @@ import { Stream } from "../core/stream";
  * @example
  * const signal = new Signal<string>();
  * signal.pipe(listen(console.log));
- * signal.push('done'); // emits 'done' then terminates
+ * signal.push('done'); // yields 'done' then terminates
  */
 export class Signal<VALUE> extends Stream<VALUE> {
   override push(value: VALUE): this {
@@ -25,7 +25,7 @@ export class Signal<VALUE> extends Stream<VALUE> {
  * @example
  * const signal = new Signal<string>();
  * signal.pipe(listen(console.log));
- * signal.push('done'); // emits 'done' then terminates
+ * signal.push('done'); // yields 'done' then terminates
  */
 export function signal<VALUE>(options?: Stream.Options<VALUE>) {
   return new Signal(options);

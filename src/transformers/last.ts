@@ -5,8 +5,8 @@ import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the last value received when the `Consumable` completes.
- * If the `Consumable` completes without emitting, emits `EMPTY`.
+ * Yilds the last value received when the `Consumable` completes.
+ * If the `Consumable` completes without yielding, yields `EMPTY`.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(last(true)).pipe(listen(console.log)); // 3
@@ -50,8 +50,8 @@ export class Last<
   }
 }
 /**
- * Emits the last value received when the `Consumable` completes.
- * If the `Consumable` completes without emitting, emits `EMPTY`.
+ * Yields the last value received when the `Consumable` completes.
+ * If the `Consumable` completes without yielding, yields `EMPTY`.
  *
  * @param safe Unused, reserved for type narrowing to `VALUE`.
  *

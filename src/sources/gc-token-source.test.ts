@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { gcTokenSource } from "./gc-token-source";
 
 describe("gcTokenSource", () => {
-  it("should emit after a token is garbage collected", async () => {
+  it("should yield after a token is garbage collected", async () => {
     let result = "";
     const { promise, resolve } = Promise.withResolvers();
 

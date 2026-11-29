@@ -5,9 +5,9 @@ import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the first value received then terminates.
- * Or emits the value when the {@link predicate} return `true` then terminates.
- * Or emit EMPTY if the source is empty or all {@link predicate} calls return `false`.
+ * Yields the first value received then terminates.
+ * Or yields the value when the {@link predicate} return `true` then terminates.
+ * Or yield EMPTY if the source is empty or all {@link predicate} calls return `false`.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(first()).pipe(listen(console.log)); // 1
@@ -58,9 +58,9 @@ export class First<
 }
 
 /**
- * Emits the first value received then terminates.
- * Or emits the value when the {@link predicate} return `true` then terminates.
- * Or emit EMPTY if the source is empty or all {@link predicate} calls return `false`.
+ * Yields the first value received then terminates.
+ * Or yields the value when the {@link predicate} return `true` then terminates.
+ * Or yield EMPTY if the source is empty or all {@link predicate} calls return `false`.
  *
  * @param predicate
  *

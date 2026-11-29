@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `replayable`
  *
- * Emits an incrementing counter every `ms` milliseconds via `setInterval`.
+ * Yields an incrementing counter every `ms` milliseconds via `setInterval`.
  * Never completes on its own — must be terminated externally.
  *
  * @example
@@ -38,7 +38,7 @@ export class IntervalSource<MS extends number> extends Source<number> {
 /**
  * `replayable`
  *
- * Emits an incrementing counter every `ms` milliseconds via `setInterval`.
+ * Yields an incrementing counter every `ms` milliseconds via `setInterval`.
  * Never completes on its own — must be terminated externally.
  *
  * @param ms Interval in milliseconds.

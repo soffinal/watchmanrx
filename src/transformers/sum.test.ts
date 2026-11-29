@@ -5,7 +5,7 @@ import { last } from "./last";
 import { listen } from "./listen";
 
 describe("sum", () => {
-  it("emits running sum after each value", () => {
+  it("yields running sum after each value", () => {
     const results: number[] = [];
     valuesSource(1, 2, 3, 4)
       .pipe(sum())
@@ -13,7 +13,7 @@ describe("sum", () => {
     expect(results).toEqual([1, 3, 6, 10]);
   });
 
-  it("emits final sum via last()", () => {
+  it("yields final sum via last()", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3, 4, 5)
       .pipe(sum())

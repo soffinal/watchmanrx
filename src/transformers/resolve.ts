@@ -5,7 +5,7 @@ import { ValueOfConsumable, ValueOfPromise, Error } from "../core/types";
 
 /**
  * Resolves a stream of `Promise`s with optional concurrency control.
- * Emits resolved values or `Error<reason>` for rejections.
+ * Yields resolved values or `Error<reason>` for rejections.
  * Upstream credit is withheld until a concurrency slot is free.
  *
  * @example
@@ -78,7 +78,7 @@ export class Resolve<
 }
 /**
  * Resolves a stream of `Promise`s with optional concurrency control.
- * Emits resolved values or `Error<reason>` for rejections.
+ * Yields resolved values or `Error<reason>` for rejections.
  * Upstream credit is withheld until a concurrency slot is free.
  *
  * @param concurrency Max number of in-flight promises (default `1`).

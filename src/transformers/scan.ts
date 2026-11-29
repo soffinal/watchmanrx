@@ -5,7 +5,7 @@ import { ValueOfConsumable } from "../core/types";
 import { last } from "./last";
 
 /**
- * Accumulates values with a reducer and emits the running accumulator after each value.
+ * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
  *
  * @example
@@ -44,7 +44,7 @@ export class Scan<
   }
 }
 /**
- * Accumulates values with a reducer and emits the running accumulator after each value.
+ * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
  *
  * @param acc Initial accumulator.

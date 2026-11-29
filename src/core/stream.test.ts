@@ -83,7 +83,7 @@ describe("Stream", () => {
   });
 
   describe("lifecycle events", () => {
-    it("$push emits every pushed value", () => {
+    it("$push yields every pushed value", () => {
       const stream = new Stream<number>();
       const pushed: number[] = [];
       stream.$push
@@ -97,7 +97,7 @@ describe("Stream", () => {
       expect(pushed).toEqual([1, 2]);
     });
 
-    it("$fastestConsumerNext emits when the fastest consumer pull", () => {
+    it("$fastestConsumerNext yields when the fastest consumer pull", () => {
       const stream = new Stream<number>();
       const pullers: Consumer<any>[] = [];
       stream.$fastestConsumerNext
@@ -112,7 +112,7 @@ describe("Stream", () => {
       expect(pullers.length).toEqual(3);
       expect(pullers).toEqual([c1, c1, c1]);
     });
-    it("$slowestConsumerNext emits until the slowest consumer pull", async () => {
+    it("$slowestConsumerNext yields until the slowest consumer pull", async () => {
       const pullers: Consumer<any>[] = [];
       let count = 2;
       const stream = new Stream<number>({
@@ -139,7 +139,7 @@ describe("Stream", () => {
       expect(pullers).toEqual([c1, c1, c1]);
     });
 
-    it("$consumerJoin emits when a consumer subscribes", () => {
+    it("$consumerJoin yields when a consumer subscribes", () => {
       const stream = new Stream<number>();
       let joined = 0;
       stream.$consumerJoin
@@ -153,7 +153,7 @@ describe("Stream", () => {
       expect(joined).toBe(2);
     });
 
-    it("$firstConsumerJoin emits only on first consumer", () => {
+    it("$firstConsumerJoin yields only on first consumer", () => {
       const stream = new Stream<number>();
       let count = 0;
       stream.$firstConsumerJoin
@@ -167,7 +167,7 @@ describe("Stream", () => {
       expect(count).toBe(1);
     });
 
-    it("$consumerLeft emits when a consumer terminates", () => {
+    it("$consumerLeft yields when a consumer terminates", () => {
       const stream = new Stream<number>();
       let left = 0;
       stream.$consumerLeft
@@ -181,7 +181,7 @@ describe("Stream", () => {
       expect(left).toBe(1);
     });
 
-    it("$lastConsumerLeft emits when last consumer leaves", () => {
+    it("$lastConsumerLeft yields when last consumer leaves", () => {
       const stream = new Stream<number>();
       let fired = false;
       stream.$lastConsumerLeft
@@ -195,7 +195,7 @@ describe("Stream", () => {
       expect(fired).toBe(true);
     });
 
-    it("$terminate emits the reason on termination", () => {
+    it("$terminate yields the reason on termination", () => {
       const stream = new Stream<number>();
       let reason: string | undefined;
       stream.$terminate

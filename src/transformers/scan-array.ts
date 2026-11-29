@@ -5,7 +5,7 @@ import { last } from "./last";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Accumulates all values into a growing array and emits the array reference after each push.
+ * Accumulates all values into a growing array and yields the array reference after each push.
  * The same array instance is mutated and emitted each time for performance.
  * Use with {@link last} to get the final collected array.
  *
@@ -43,7 +43,7 @@ class ScanArray<
 }
 
 /**
- * Accumulates all values into a growing array and emits the array reference after each push.
+ * Accumulates all values into a growing array and yields the array reference after each push.
  * The same array instance is mutated and emitted each time for performance.
  * Use with {@link last} to get the final collected array.
  *

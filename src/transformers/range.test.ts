@@ -20,7 +20,7 @@ describe("range", () => {
     expect(results).toEqual([10, 20]);
   });
 
-  it("emits nothing if start is beyond stream length", () => {
+  it("yields nothing if start is beyond stream length", () => {
     const results: number[] = [];
     valuesSource(1, 2)
       .pipe(range(5, 3))

@@ -5,7 +5,7 @@ import { listen } from "./listen";
 import { Stream } from "../core/stream";
 
 describe("skipUntil", () => {
-  it("skips values until notifier emits", async () => {
+  it("skips values until notifier yields", async () => {
     const source = new Stream<number>();
     const notifier = new Stream<void>();
     const results: number[] = [];

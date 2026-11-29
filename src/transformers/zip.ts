@@ -7,7 +7,7 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
 
 /**
  * Combines values from multiple streams pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the inputs terminate.
 
@@ -93,7 +93,7 @@ export class Zip<
 }
 /**
  * Combines values from multiple streams pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the inputs terminate.
  *

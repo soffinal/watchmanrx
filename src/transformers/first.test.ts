@@ -6,7 +6,7 @@ import { Stream } from "../core/stream";
 import { EMPTY } from "../core/consts";
 
 describe("first", () => {
-  it("emits the first value then terminates", () => {
+  it("yields the first value then terminates", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(first())
@@ -14,7 +14,7 @@ describe("first", () => {
     expect(results).toEqual([1]);
   });
 
-  it("emits value when predicate is matched then terminates", () => {
+  it("yields value when predicate is matched then terminates", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(first((v) => v > 1))
@@ -22,7 +22,7 @@ describe("first", () => {
     expect(results).toEqual([2]);
   });
 
-  it("emits EMPTY when predicate is not matched then terminates", () => {
+  it("yields EMPTY when predicate is not matched then terminates", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(first((v) => v > 3))
@@ -31,7 +31,7 @@ describe("first", () => {
     expect(results).toEqual([EMPTY]);
   });
 
-  it("emits EMPTY if stream completes without values", () => {
+  it("yields EMPTY if stream completes without values", () => {
     let result: any;
     const stream = new Stream<number>();
     stream.pipe(first()).pipe(listen((v) => (result = v)));
@@ -39,7 +39,7 @@ describe("first", () => {
     expect(result).toEqual(EMPTY);
   });
 
-  it("only emits once even with multiple values", () => {
+  it("only yields once even with multiple values", () => {
     const results: any[] = [];
     valuesSource(10, 20, 30)
       .pipe(first())

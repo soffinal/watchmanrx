@@ -180,7 +180,7 @@ describe("Consumer", () => {
     });
   });
   describe("lifecycle events", () => {
-    it("$push emits every pushed value", () => {
+    it("$push yields every pushed value", () => {
       const pushed: number[] = [];
       const consumer = new Consumer<number>(() => {});
       consumer.$push
@@ -194,7 +194,7 @@ describe("Consumer", () => {
       expect(pushed).toEqual([1, 2]);
     });
 
-    it("$next emits when the consumer pull (grant credit)", () => {
+    it("$next yields when the consumer pull (grant credit)", () => {
       let count = 0;
       const consumer = new Consumer<number>((c) => c.next());
       consumer.$next
@@ -210,7 +210,7 @@ describe("Consumer", () => {
       expect(count).toBe(2);
     });
 
-    it("$terminate emits the reason on termination", () => {
+    it("$terminate yields the reason on termination", () => {
       const consumer = new Consumer<number>(() => {});
       let reason: string | undefined;
       consumer.$terminate

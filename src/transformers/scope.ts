@@ -55,7 +55,7 @@ export class Scope<
  * Terminates the stream when any of the `others` consumables `abort` or `complete`.
  * The first consumable to terminate will terminates the output.
  *
- * @param others One or more notifier streams. The first to emit terminates the output.
+ * @param others One or more notifier streams. The first to yield terminates the output.
  *
  * @example
  * const lifetime = timeoutSource(5000);

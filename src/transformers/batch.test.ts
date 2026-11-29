@@ -20,7 +20,7 @@ describe("batch", () => {
     ]);
   });
 
-  it("emits partial batch on completion", () => {
+  it("yields partial batch on completion", () => {
     const results: number[][] = [];
     valuesSource(1, 2, 3, 4, 5)
       .pipe(batch(2))
@@ -28,7 +28,7 @@ describe("batch", () => {
     expect(results).toEqual([[1, 2], [3, 4], [5]]);
   });
 
-  it("emits single batch when size >= stream length", () => {
+  it("yields single batch when size >= stream length", () => {
     const results: number[][] = [];
     valuesSource(1, 2, 3)
       .pipe(batch(10))
@@ -36,7 +36,7 @@ describe("batch", () => {
     expect(results).toEqual([[1, 2, 3]]);
   });
 
-  it("emits one value per batch when size is 1", () => {
+  it("yields one value per batch when size is 1", () => {
     const results: number[][] = [];
     valuesSource(1, 2, 3)
       .pipe(batch(1))

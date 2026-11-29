@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `Replayable`
  *
- * Calls `fn` once, emit the result then completes.
+ * Calls `fn` once, yield the result then completes.
  *
  * @example
  * functionSource(() => Math.random()).pipe(listen(console.log));
@@ -39,7 +39,7 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
 /**
  * `Replayable`
  *
- * Calls `fn` once, emit the result then completes.
+ * Calls `fn` once, yield the result then completes.
  *
  * @param fn Function called once to produce the emitted value.
  *

@@ -2,7 +2,7 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
- * Emits DOM events of the given type from an `EventTarget`.
+ * Yields DOM events of the given type from an `EventTarget`.
  * Create an event listener for each consumer
  *
  * @example
@@ -58,7 +58,7 @@ export class EventTargetSource<
   }
 }
 /**
- * Emits DOM events of the given type from an `EventTarget`.
+ * Yields DOM events of the given type from an `EventTarget`.
  * Create an event listener for each consumer
  *
  * @param target The `EventTarget` to listen on.

@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the latest value only after `ms` milliseconds of silence .
+ * Yields the latest value only after `ms` milliseconds of silence .
  * Each new incoming value resets the timer.
  *
  * @example
@@ -53,7 +53,7 @@ export class Debounce<
 }
 
 /**
- * Emits the latest value only after `ms` milliseconds of silence .
+ * Yields the latest value only after `ms` milliseconds of silence .
  * Each new incoming value resets the timer.
  *
  * @param ms Silence window in milliseconds.

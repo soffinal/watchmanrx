@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `Replayable`
  *
- * Emits integers from `start` (inclusive) to `end` (exclusive), then completes.
+ * Yields integers from `start` (inclusive) to `end` (exclusive), then completes.
  *
  * @example
  * rangeSource(1, 5).pipe(listen(console.log)); // 1, 2, 3, 4
@@ -38,9 +38,9 @@ export class RangeSource extends Source<number> {
 /**
  * `Replayable`
  *
- * Emits integers from `start` (inclusive) to `end` (exclusive), then completes.
+ * Yields integers from `start` (inclusive) to `end` (exclusive), then completes.
  *
- * @param start First integer to emit (inclusive).
+ * @param start First integer to yield (inclusive).
  * @param end Upper bound (exclusive).
  *
  * @example

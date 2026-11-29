@@ -5,7 +5,7 @@ import { ValueOfConsumable, Error } from "../core/types";
 
 /**
  * Wraps a transformer pipeline in a try/catch.
- * On success passes values through; on thrown error emits `Error<thrown>`.
+ * On success passes values through; on thrown error yields `Error<thrown>`.
  *
  * @example
  * valuesSource(1,2,3).pipe(safe(map(v => { if(v===2) throw 'bad'; return v; }))).pipe(listen(console.log));
@@ -53,7 +53,7 @@ export class Safe<
 
 /**
  * Wraps a transformer pipeline in a try/catch.
- * On success passes values through; on thrown error emits `Error<thrown>`.
+ * On success passes values through; on thrown error yields `Error<thrown>`.
  *
  * @param fn A function that takes the input and returns a transformed consumable.
  *

@@ -12,7 +12,7 @@ describe("takeWhile", () => {
     expect(results).toEqual([1, 2, 3]);
   });
 
-  it("emits nothing if first value fails predicate", () => {
+  it("yields nothing if first value fails predicate", () => {
     const results: number[] = [];
     valuesSource(5, 1, 2)
       .pipe(takeWhile((v) => v < 3))
@@ -20,7 +20,7 @@ describe("takeWhile", () => {
     expect(results).toEqual([]);
   });
 
-  it("emits all if predicate always true", () => {
+  it("yields all if predicate always true", () => {
     const results: number[] = [];
     valuesSource(1, 2, 3)
       .pipe(takeWhile(() => true))

@@ -3,8 +3,8 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
- * Emits the running maximum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running maximum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe `last()` transformer after it.
  *
@@ -33,8 +33,8 @@ export class Max<INPUT extends Consumable<number>> extends Source<number> {
   }
 }
 /**
- * Emits the running maximum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running maximum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe `last()` transformer after it.
  *

@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Skips all values until the notifier emits, then passes all subsequent values through.
+ * Skips all values until the notifier yields, then passes all subsequent values through.
  *
  * @example
  * const start = timeoutSource(600);
@@ -54,9 +54,9 @@ export class SkipUntil<
   }
 }
 /**
- * Skips all values until the notifier emits, then passes all subsequent values through.
+ * Skips all values until the notifier yields, then passes all subsequent values through.
  *
- * @param $notifier Start passing values when this emits.
+ * @param $notifier Start passing values when this yields.
  *
  * @example
  * const start = timeoutSource(600);

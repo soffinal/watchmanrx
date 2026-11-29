@@ -15,7 +15,7 @@ describe("scanArray", () => {
     expect(snapshots).toEqual([[1], [1, 2], [1, 2, 3]]);
   });
 
-  it("emits the final array via last()", () => {
+  it("yields the final array via last()", () => {
     let result: any;
     valuesSource(1, 2, 3)
       .pipe(scanArray())
@@ -24,7 +24,7 @@ describe("scanArray", () => {
     expect(result).toEqual([1, 2, 3]);
   });
 
-  it("emits EMPTY via last() on empty stream", () => {
+  it("yields EMPTY via last() on empty stream", () => {
     let result: any;
     new Stream()
       .terminate("complete")

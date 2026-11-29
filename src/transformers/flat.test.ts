@@ -28,7 +28,7 @@ describe("flat", () => {
     expect(results).toEqual([1, 2]);
   });
 
-  it("emits single-element arrays correctly", () => {
+  it("yields single-element arrays correctly", () => {
     const results: number[] = [];
     valuesSource([1], [2], [3])
       .pipe(flat())
