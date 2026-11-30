@@ -1,10 +1,10 @@
 import { EMPTY_FUNCTION } from "./consts";
 import { Consumer } from "./consumer";
-import { ConsumerGroup } from "./consumer-group";
+import { ConsumerSet } from "./consumer-set";
 import { TerminateReason } from "./types";
 
 /**
- * Default {@link ConsumerGroup} implementation.
+ * Default {@link ConsumerSet} implementation.
  *
  * Optimises the common cases:
  * - **0 consumers**: push is a no-op.
@@ -13,7 +13,7 @@ import { TerminateReason } from "./types";
  *
  * @template VALUE The type of values broadcast to consumers.
  */
-export class DefaultConsumerSet<VALUE> implements ConsumerGroup<VALUE> {
+export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
   private _consumers?: Set<Consumer<VALUE>> | Consumer<VALUE>;
 
   *[Symbol.iterator]() {
