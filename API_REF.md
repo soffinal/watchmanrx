@@ -153,11 +153,11 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 **Properties**
 
-| Property      | Type                    | Description                                    |
-| ------------- | ----------------------- | ---------------------------------------------- |
-| `status`      | `Stream.Status`         | `"active" \| "drain" \| "complete" \| "abort"` |
-| `consumerSet` | `ConsumerGroup<VALUE>`  | Manages all consumers                          |
-| `options`     | `Stream.Options<VALUE>` | Current options                                |
+| Property        | Type                    | Description                                    |
+| --------------- | ----------------------- | ---------------------------------------------- |
+| `status`        | `Stream.Status`         | `"active" \| "drain" \| "complete" \| "abort"` |
+| `consumerGroup` | `ConsumerGroup<VALUE>`  | Manages all consumers                          |
+| `options`       | `Stream.Options<VALUE>` | Current options                                |
 
 **Event Sources**
 

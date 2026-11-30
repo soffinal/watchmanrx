@@ -95,7 +95,7 @@ export class Stream<VALUE>
     return this;
   }
   /**  {@link ConsumerGroup} is the consumers manager*/
-  get consumerSet(): ConsumerGroup<VALUE> {
+  get consumerGroup(): ConsumerGroup<VALUE> {
     return this._consumerSet;
   }
   get status(): Status {
