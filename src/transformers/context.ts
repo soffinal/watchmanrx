@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -23,9 +23,9 @@ export class Context<
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<Context.Value<VALUE, CTX>>,
-    options?: DefaultConsumer.Options<Context.Value<VALUE, CTX>> | undefined,
-  ): DefaultConsumer<Context.Value<VALUE, CTX>> {
+    handler: Consumer.Handler<Context.Value<VALUE, CTX>>,
+    options?: Consumer.Options<Context.Value<VALUE, CTX>> | undefined,
+  ): Consumer<Context.Value<VALUE, CTX>> {
     const { context } = this;
     return this.$input.consume(
       (c, value) => handler(c, { value, context }),

@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable, ValueOfPromise, Error } from "../core/types";
 
@@ -28,14 +28,14 @@ export class Resolve<
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE | Error<any>>,
-    options?: DefaultConsumer.Options<VALUE | Error<any>>,
-  ): DefaultConsumer<VALUE | Error<any>> {
+    handler: Consumer.Handler<VALUE | Error<any>>,
+    options?: Consumer.Options<VALUE | Error<any>>,
+  ): Consumer<VALUE | Error<any>> {
     const { next, terminate, ...rest } = options ?? {};
 
     let count = 0;
 
-    const output$ = new DefaultConsumer(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next: (c) => {
         if (count < this.concurrency) input$.next();

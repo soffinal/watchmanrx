@@ -1,6 +1,6 @@
 export * from "./src/core/consts";
 export * from "./src/core/consumable";
-export * from "./src/core/default-consumer";
+export * from "./src/core/consumer";
 export * from "./src/core/consumer-set";
 export * from "./src/core/default-consumer-set";
 export * from "./src/core/default-queue";

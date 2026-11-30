@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -19,9 +19,9 @@ export class Passive<
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const input$ = this.$input.consume(handler, options);
     input$.setOption("next", options?.next);
     return input$;
@@ -29,7 +29,7 @@ export class Passive<
 }
 
 /**
- * Get a `DefaultConsumer` from the upstream without requesting values via `next()`.
+ * Get a `Consumer` from the upstream without requesting values via `next()`.
  * Values are only received when the upstream pushes them independently.
  * Useful for observing a shared stream without driving it.
  *

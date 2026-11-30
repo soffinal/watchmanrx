@@ -1,6 +1,6 @@
 import { EMPTY } from "../core/consts";
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { Stream } from "../core/stream";
 import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
@@ -45,31 +45,28 @@ export class Zip<
     );
   }
   override consume(
-    handler: DefaultConsumer.Handler<ZipedArray<[INPUT, ...OTHERS]>>,
-    options?: DefaultConsumer.Options<ZipedArray<[INPUT, ...OTHERS]>>,
-  ): DefaultConsumer<ZipedArray<[INPUT, ...OTHERS]>> {
+    handler: Consumer.Handler<ZipedArray<[INPUT, ...OTHERS]>>,
+    options?: Consumer.Options<ZipedArray<[INPUT, ...OTHERS]>>,
+  ): Consumer<ZipedArray<[INPUT, ...OTHERS]>> {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
     let count = buffer.length;
 
-    const output$ = new DefaultConsumer<ZipedArray<[INPUT, ...OTHERS]>>(
-      handler,
-      {
-        ...rest,
-        next(c) {
-          consumers$.forEach((c) => c.next());
-          next?.(c);
-        },
-        terminate: (c, reason) => {
-          if (count < buffer.length) this._$rest?.push([...buffer] as any);
-          consumers$.forEach((c) => c.terminate(reason));
-          consumers$.length = 0;
-          buffer.length = 0;
-          terminate?.(c, reason);
-        },
+    const output$ = new Consumer<ZipedArray<[INPUT, ...OTHERS]>>(handler, {
+      ...rest,
+      next(c) {
+        consumers$.forEach((c) => c.next());
+        next?.(c);
       },
-    );
+      terminate: (c, reason) => {
+        if (count < buffer.length) this._$rest?.push([...buffer] as any);
+        consumers$.forEach((c) => c.terminate(reason));
+        consumers$.length = 0;
+        buffer.length = 0;
+        terminate?.(c, reason);
+      },
+    });
 
     const consumers$ = this.$inputs.map(($input, index) =>
       $input.consume(

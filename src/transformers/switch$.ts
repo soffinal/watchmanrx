@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { isConsumable, ValueOfConsumable } from "../core/types";
 import { valuesSource } from "../sources/values-source";
@@ -29,14 +29,14 @@ export class Switch$<
     super();
   }
   override consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE> | undefined,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { init, next, terminate, ...rest } = options ?? {};
     const { $input } = this;
-    let current$: DefaultConsumer<VALUE> | null = null;
+    let current$: Consumer<VALUE> | null = null;
 
-    const output$ = new DefaultConsumer(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       init(output$) {
         const input$ = $input

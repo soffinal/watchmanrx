@@ -1,4 +1,4 @@
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -16,15 +16,15 @@ export class IteratorSource<VALUE> extends Source<VALUE> {
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
     const iter =
       typeof this.iterator === "function" ? this.iterator() : this.iterator;
 
-    return new DefaultConsumer(handler, {
+    return new Consumer(handler, {
       ...rest,
       next(consumer) {
         const result = iter.next();

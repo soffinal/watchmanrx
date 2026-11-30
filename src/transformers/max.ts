@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -17,9 +17,9 @@ export class Max<INPUT extends Consumable<number>> extends Source<number> {
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<number>,
-    options?: DefaultConsumer.Options<number> | undefined,
-  ): DefaultConsumer<number> {
+    handler: Consumer.Handler<number>,
+    options?: Consumer.Options<number> | undefined,
+  ): Consumer<number> {
     let max = null as number | null;
 
     return this.$input.consume((c, v) => {

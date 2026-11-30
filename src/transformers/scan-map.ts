@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { last } from "./last";
 import { ValueOfConsumable } from "../core/types";
@@ -20,9 +20,9 @@ export class ScanMap<
     super();
   }
   override consume(
-    handler: DefaultConsumer.Handler<Map<VALUE[0], VALUE[1]>>,
-    options?: DefaultConsumer.Options<Map<VALUE[0], VALUE[1]>> | undefined,
-  ): DefaultConsumer<Map<VALUE[0], VALUE[1]>> {
+    handler: Consumer.Handler<Map<VALUE[0], VALUE[1]>>,
+    options?: Consumer.Options<Map<VALUE[0], VALUE[1]>> | undefined,
+  ): Consumer<Map<VALUE[0], VALUE[1]>> {
     const { terminate, ...rest } = options ?? {};
     let map = new Map<VALUE[0], VALUE[1]>();
 

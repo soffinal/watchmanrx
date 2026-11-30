@@ -1,6 +1,6 @@
 import { EMPTY } from "../core/consts";
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
@@ -26,9 +26,9 @@ export class Last<
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<OUTPUT_VALUE>,
-    options?: DefaultConsumer.Options<OUTPUT_VALUE> | undefined,
-  ): DefaultConsumer<OUTPUT_VALUE> {
+    handler: Consumer.Handler<OUTPUT_VALUE>,
+    options?: Consumer.Options<OUTPUT_VALUE> | undefined,
+  ): Consumer<OUTPUT_VALUE> {
     const { terminate, ...rest } = options ?? {};
     let last: VALUE | Empty = EMPTY;
 

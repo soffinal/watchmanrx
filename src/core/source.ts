@@ -1,6 +1,6 @@
 import { EMPTY } from "./consts";
 import { Consumable } from "./consumable";
-import { DefaultConsumer } from "./default-consumer";
+import { Consumer } from "./consumer";
 import { Empty, TerminateReason } from "./types";
 
 /**
@@ -80,9 +80,9 @@ export abstract class Source<VALUE>
     return this._name;
   }
   abstract consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE>;
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE>;
   /**
    * Composes this source with a transformer function.
    * The transformer receives this source and returns a new output (usually another `Source`).
@@ -116,9 +116,9 @@ class SourceProxy<VALUE> extends Source<VALUE> {
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     return this.$consumable.consume(handler, options);
   }
 }

@@ -1,4 +1,4 @@
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -15,13 +15,13 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE> | undefined,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { next, ...rest } = options ?? {};
     const { fn } = this;
 
-    return new DefaultConsumer(
+    return new Consumer(
       (c, v) => {
         c.terminate("complete");
         handler(c, v);

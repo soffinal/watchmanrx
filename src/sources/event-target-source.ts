@@ -1,4 +1,4 @@
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -23,17 +23,17 @@ export class EventTargetSource<
   }
 
   consume(
-    handler: DefaultConsumer.Handler<
+    handler: Consumer.Handler<
       EVENT_TYPE extends keyof HTMLElementEventMap
         ? HTMLElementEventMap[EVENT_TYPE]
         : Event
     >,
-    options?: DefaultConsumer.Options<
+    options?: Consumer.Options<
       EVENT_TYPE extends keyof HTMLElementEventMap
         ? HTMLElementEventMap[EVENT_TYPE]
         : Event
     >,
-  ): DefaultConsumer<
+  ): Consumer<
     EVENT_TYPE extends keyof HTMLElementEventMap
       ? HTMLElementEventMap[EVENT_TYPE]
       : Event
@@ -42,7 +42,7 @@ export class EventTargetSource<
 
     let abortController = new AbortController();
 
-    return new DefaultConsumer(handler, {
+    return new Consumer(handler, {
       ...rest,
       init: (c) => {
         this.target.addEventListener(this.eventType, (e: any) => c.push(e), {

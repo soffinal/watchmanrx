@@ -1,6 +1,6 @@
 import { EMPTY } from "../core/consts";
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
@@ -34,14 +34,14 @@ export class Combine<
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
 
-    const output$ = new DefaultConsumer<VALUE>(handler, {
+    const output$ = new Consumer<VALUE>(handler, {
       ...rest,
       next(r) {
         consumers.forEach((entry) => {

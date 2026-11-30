@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -19,9 +19,9 @@ export class Count<
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<number>,
-    options?: DefaultConsumer.Options<number> | undefined,
-  ): DefaultConsumer<number> {
+    handler: Consumer.Handler<number>,
+    options?: Consumer.Options<number> | undefined,
+  ): Consumer<number> {
     let count = 0;
 
     return this.$input.consume((c, v) => {

@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -22,14 +22,14 @@ export class Gate<
     super();
   }
   override consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE> | undefined,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
-    let input$: DefaultConsumer<VALUE> | undefined;
+    let input$: Consumer<VALUE> | undefined;
 
-    const output$ = new DefaultConsumer<VALUE>(handler, {
+    const output$ = new Consumer<VALUE>(handler, {
       ...rest,
       next(c) {
         input$?.next();

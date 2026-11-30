@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { Stream } from "../core/stream";
 import { ValueOfConsumable } from "../core/types";
@@ -46,9 +46,9 @@ export class Filter<
     );
   }
   consume(
-    handler: DefaultConsumer.Handler<FILTERED>,
-    options?: DefaultConsumer.Options<FILTERED>,
-  ): DefaultConsumer<FILTERED> {
+    handler: Consumer.Handler<FILTERED>,
+    options?: Consumer.Options<FILTERED>,
+  ): Consumer<FILTERED> {
     let filteredIndex = 0;
     let complementIndex = 0;
 

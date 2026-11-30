@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -22,9 +22,9 @@ export class Every<
     super();
   }
   override consume(
-    handler: DefaultConsumer.Handler<boolean>,
-    options?: DefaultConsumer.Options<boolean> | undefined,
-  ): DefaultConsumer<boolean> {
+    handler: Consumer.Handler<boolean>,
+    options?: Consumer.Options<boolean> | undefined,
+  ): Consumer<boolean> {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
     let ok = true;

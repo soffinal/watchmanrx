@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 import { ValueOfConsumable } from "../core/types";
@@ -30,12 +30,12 @@ export class Merge<
     this.$inputs = [$input, ...$others];
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
-    const output$ = new DefaultConsumer(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(c) {
         consumers.forEach((entry) => {

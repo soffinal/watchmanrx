@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable, SizedArray } from "../core/types";
 
@@ -24,9 +24,9 @@ export class Buffer<
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<SizedArray<VALUE, SIZE>>,
-    options?: DefaultConsumer.Options<SizedArray<VALUE, SIZE>>,
-  ): DefaultConsumer<SizedArray<VALUE, SIZE>> {
+    handler: Consumer.Handler<SizedArray<VALUE, SIZE>>,
+    options?: Consumer.Options<SizedArray<VALUE, SIZE>>,
+  ): Consumer<SizedArray<VALUE, SIZE>> {
     const { terminate, ...rest } = options ?? {};
     const { size, startBufferEvery } = this;
 

@@ -123,7 +123,7 @@ Here's the core idea. A consumer has a **credit counter**. Calling `next()` incr
 When `next()` is called and the queue has values → drain them at the consumer's own pace.
 
 ```typescript
-const consumer$ = new DefaultConsumer<number>((self$, value) => {
+const consumer$ = new Consumer<number>((self$, value) => {
   console.log(value);
   self$.next(); // "I'm ready for the next one"
 });
@@ -136,7 +136,7 @@ consumer$.push(2); // fires immediately — self.next() re-granted credit
 Now watch what happens with a slow consumer:
 
 ```typescript
-const consumer$ = new DefaultConsumer<number>((self$, value) => {
+const consumer$ = new Consumer<number>((self$, value) => {
   // simulate async work
   setTimeout(() => {
     console.log(value);
@@ -194,7 +194,7 @@ next(): this {
 
 If `next()` is called re-entrantly from inside the handler — say, the handler calls `next()` synchronously before returning — credit goes from 1 to 2. But the guard `if (this._credit > 1) return this` exits immediately. The outer `while` loop is still running and will pick up the extra credit on its next iteration. No recursion. No locks. No special cases. The credit counter is the entire reentrancy solution.
 
-### One DefaultConsumer Per Transformer — The Transducer Pattern
+### One Consumer Per Transformer — The Transducer Pattern
 
 Here's something that surprised me when I worked it out.
 
@@ -238,7 +238,7 @@ The entire user-facing API is three concepts. Once you understand them, everythi
 
 **`Stream` / `Source` / `Consumable`** — one primitive, three layers. `Consumable` is the interface: anything with a `consume` method participates in the pipeline. `Source` is the abstract base that adds `pipe` and `for await...of`. `Stream` is the concrete multicast implementation. From the user's perspective they are interchangeable — if it has `consume`, it's in the pipeline.
 
-> **Naming convention:** any variable holding a `Consumable` (a source, stream, or transformer) is prefixed with `$`. Any variable holding a `DefaultConsumer` (the object returned by `consume`) is suffixed with `$`. So `$input` is something you can consume from, and `input$` is the consumer you got back from consuming it. You'll see this throughout the library's own source code and it's worth adopting in your own pipelines — it makes the direction of data flow immediately visible at a glance. When you open any transformer's source, you'll instantly know which variables are producers and which are consumers without reading a single comment.
+> **Naming convention:** any variable holding a `Consumable` (a source, stream, or transformer) is prefixed with `$`. Any variable holding a `Consumer` (the object returned by `consume`) is suffixed with `$`. So `$input` is something you can consume from, and `input$` is the consumer you got back from consuming it. You'll see this throughout the library's own source code and it's worth adopting in your own pipelines — it makes the direction of data flow immediately visible at a glance. When you open any transformer's source, you'll instantly know which variables are producers and which are consumers without reading a single comment.
 
 **`pipe`** — the composition mechanism. `source.pipe(fn)` is literally `fn(source)`. That's the entire implementation. Transformers are not special — they are plain `Source`s whose constructor accepts another `Consumable` as input. `map`, `filter`, `debounce` are all just `Source` subclasses. `pipe` is the glue that passes one into the next.
 

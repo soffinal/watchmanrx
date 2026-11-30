@@ -1,7 +1,7 @@
-import { DefaultConsumer } from "./default-consumer";
+import { Consumer } from "./consumer";
 
 /**
- * Represents any object that can create a {@link DefaultConsumer} .
+ * Represents any object that can create a {@link Consumer} .
  * The fundamental interface of the stream engine — anything with a `consume` method
  * participates in the credit-driven pipeline.
  *
@@ -10,9 +10,9 @@ import { DefaultConsumer } from "./default-consumer";
 export interface Consumable<VALUE> {
   readonly name: string;
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE>;
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE>;
 }
 
 export namespace Consumable {

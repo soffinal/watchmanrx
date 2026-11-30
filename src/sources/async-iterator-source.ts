@@ -1,4 +1,4 @@
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -16,9 +16,9 @@ export class AsyncIteratorSource<VALUE> extends Source<VALUE> {
     super();
   }
   consume(
-    handler: DefaultConsumer.Handler<VALUE>,
-    options?: DefaultConsumer.Options<VALUE>,
-  ): DefaultConsumer<VALUE> {
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
     const iter =
@@ -26,7 +26,7 @@ export class AsyncIteratorSource<VALUE> extends Source<VALUE> {
         ? this.asyncItrator()
         : this.asyncItrator;
 
-    return new DefaultConsumer(handler, {
+    return new Consumer(handler, {
       ...rest,
       next(consumer) {
         iter.next().then((result) => {

@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 import { last } from "./last";
@@ -33,9 +33,9 @@ export class Scan<
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<ACC>,
-    options?: DefaultConsumer.Options<ACC> | undefined,
-  ): DefaultConsumer<ACC> {
+    handler: Consumer.Handler<ACC>,
+    options?: Consumer.Options<ACC> | undefined,
+  ): Consumer<ACC> {
     let { acc, reducer } = this;
     return this.$input.consume((c, v) => {
       acc = reducer(acc, v);

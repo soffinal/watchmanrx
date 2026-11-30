@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { last } from "./last";
 import { ValueOfConsumable } from "../core/types";
@@ -20,9 +20,9 @@ export class ScanSet<
     super();
   }
   override consume(
-    handler: DefaultConsumer.Handler<Set<VALUE>>,
-    options?: DefaultConsumer.Options<Set<VALUE>> | undefined,
-  ): DefaultConsumer<Set<VALUE>> {
+    handler: Consumer.Handler<Set<VALUE>>,
+    options?: Consumer.Options<Set<VALUE>> | undefined,
+  ): Consumer<Set<VALUE>> {
     const { terminate, ...rest } = options ?? {};
     let set = new Set<VALUE>();
 

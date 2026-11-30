@@ -1,4 +1,4 @@
-import { DefaultConsumer } from "../core/default-consumer";
+import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
@@ -18,13 +18,13 @@ export class RangeSource extends Source<number> {
   }
 
   override consume(
-    handler: DefaultConsumer.Handler<number>,
-    options?: DefaultConsumer.Options<number> | undefined,
-  ): DefaultConsumer<number> {
+    handler: Consumer.Handler<number>,
+    options?: Consumer.Options<number> | undefined,
+  ): Consumer<number> {
     const { next, ...rest } = options ?? {};
     let { start, end } = this;
 
-    return new DefaultConsumer(handler, {
+    return new Consumer(handler, {
       ...rest,
       next(c) {
         const value = start++;
