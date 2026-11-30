@@ -1,7 +1,7 @@
 import { Empty } from "./types";
 
 /**
- * A FIFO queue interface used internally by {@link Consumer} to buffer values
+ * A FIFO queue interface used internally by {@link DefaultConsumer} to buffer values
  * when no credit is available.
  *
  * @template VALUE The type of values stored.

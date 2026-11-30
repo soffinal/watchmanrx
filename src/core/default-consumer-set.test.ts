@@ -1,10 +1,10 @@
 import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { DefaultConsumerSet } from "./default-consumer-set";
-import { Consumer } from "./consumer";
+import { DefaultConsumer } from "./consumer";
 
 function makeConsumer(results: number[]) {
-  const c = new Consumer<number>((self, v) => {
+  const c = new DefaultConsumer<number>((self, v) => {
     results.push(v);
     self.next();
   });
@@ -82,7 +82,7 @@ describe("DefaultConsumerSet", () => {
     set.add(c2);
     set.delete(c1);
     expect(set.size).toBe(1);
-    expect(set["_consumers"]).toBeInstanceOf(Consumer);
+    expect(set["_consumers"]).toBeInstanceOf(DefaultConsumer);
     set.push(5);
     expect(r2).toEqual([5]);
     expect(r1).toEqual([]);

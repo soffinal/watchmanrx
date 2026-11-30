@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { TerminateReason } from "../core/types";
 
@@ -17,9 +17,9 @@ export class Terminate<
   }
 
   override consume(
-    handler: Consumer.Handler<TerminateReason>,
-    options?: Consumer.Options<TerminateReason> | undefined,
-  ): Consumer<TerminateReason> {
+    handler: DefaultConsumer.Handler<TerminateReason>,
+    options?: DefaultConsumer.Options<TerminateReason> | undefined,
+  ): DefaultConsumer<TerminateReason> {
     const { terminate, ...rest } = options ?? {};
 
     return this.$input.consume((c) => c.next(), {

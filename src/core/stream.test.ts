@@ -1,7 +1,7 @@
 import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { Stream } from "./stream";
-import { Consumer } from "./consumer";
+import { DefaultConsumer } from "./consumer";
 
 describe("Stream", () => {
   describe("push / consume", () => {
@@ -99,7 +99,7 @@ describe("Stream", () => {
 
     it("$fastestConsumerNext yields when the fastest consumer pull", () => {
       const stream = new Stream<number>();
-      const pullers: Consumer<any>[] = [];
+      const pullers: DefaultConsumer<any>[] = [];
       stream.$fastestConsumerNext
         .consume((self, c) => {
           pullers.push(c);
@@ -113,7 +113,7 @@ describe("Stream", () => {
       expect(pullers).toEqual([c1, c1, c1]);
     });
     it("$slowestConsumerNext yields until the slowest consumer pull", async () => {
-      const pullers: Consumer<any>[] = [];
+      const pullers: DefaultConsumer<any>[] = [];
       let count = 2;
       const stream = new Stream<number>({
         slowestConsumerNext(stream, consumer) {

@@ -1,6 +1,6 @@
 import { EMPTY } from "../core/consts";
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { Stream } from "../core/stream";
 import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
@@ -37,15 +37,15 @@ export class ZipSource<
     );
   }
   override consume(
-    handler: Consumer.Handler<ZipedArray<INPUTS>>,
-    options?: Consumer.Options<ZipedArray<INPUTS>>,
-  ): Consumer<ZipedArray<INPUTS>> {
+    handler: DefaultConsumer.Handler<ZipedArray<INPUTS>>,
+    options?: DefaultConsumer.Options<ZipedArray<INPUTS>>,
+  ): DefaultConsumer<ZipedArray<INPUTS>> {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
     let count = buffer.length;
 
-    const output$ = new Consumer<ZipedArray<INPUTS>>(handler, {
+    const output$ = new DefaultConsumer<ZipedArray<INPUTS>>(handler, {
       ...rest,
       next(consumer) {
         consumers$.forEach((c) => c.next());

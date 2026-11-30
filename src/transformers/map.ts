@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -25,9 +25,9 @@ export class Map<
     super();
   }
   override consume(
-    handler: Consumer.Handler<MAPPED>,
-    options?: Consumer.Options<MAPPED>,
-  ): Consumer<MAPPED> {
+    handler: DefaultConsumer.Handler<MAPPED>,
+    options?: DefaultConsumer.Options<MAPPED>,
+  ): DefaultConsumer<MAPPED> {
     let index = 0;
 
     return this.$input.consume(

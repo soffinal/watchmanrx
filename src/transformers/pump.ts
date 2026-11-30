@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { Stream } from "../core/stream";
 import { ValueOfConsumable } from "../core/types";
@@ -26,9 +26,9 @@ export class Pump<
       .next();
   }
   override consume(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    handler: DefaultConsumer.Handler<VALUE>,
+    options?: DefaultConsumer.Options<VALUE> | undefined,
+  ): DefaultConsumer<VALUE> {
     return this.$stream.consume(handler, options);
   }
 }

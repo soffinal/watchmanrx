@@ -1,5 +1,5 @@
 import { EMPTY_FUNCTION } from "./consts";
-import { Consumer } from "./consumer";
+import { DefaultConsumer } from "./default-consumer";
 import { ConsumerSet } from "./consumer-set";
 import { TerminateReason } from "./types";
 
@@ -14,7 +14,7 @@ import { TerminateReason } from "./types";
  * @template VALUE The type of values broadcast to consumers.
  */
 export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
-  private _consumers?: Set<Consumer<VALUE>> | Consumer<VALUE>;
+  private _consumers?: Set<DefaultConsumer<VALUE>> | DefaultConsumer<VALUE>;
 
   *[Symbol.iterator]() {
     if (this._consumers instanceof Set) {
@@ -27,7 +27,7 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
   }
 
   get size(): number {
-    return this._consumers instanceof Consumer
+    return this._consumers instanceof DefaultConsumer
       ? 1
       : (this._consumers?.size ?? 0);
   }
@@ -52,17 +52,17 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
   }
   push(value: VALUE) {}
 
-  add(consumer: Consumer<VALUE>): void {
+  add(consumer: DefaultConsumer<VALUE>): void {
     if (!this._consumers) {
       this._consumers = consumer;
-    } else if (this._consumers instanceof Consumer) {
+    } else if (this._consumers instanceof DefaultConsumer) {
       this._consumers = new Set([this._consumers, consumer]);
     } else {
       this._consumers.add(consumer);
     }
     this._optimizePush();
   }
-  delete(consumer: Consumer<VALUE>): boolean {
+  delete(consumer: DefaultConsumer<VALUE>): boolean {
     const sizeBefore = this.size;
     if (!this._consumers) {
       return false;

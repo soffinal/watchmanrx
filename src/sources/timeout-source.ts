@@ -1,4 +1,4 @@
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 
 /**
@@ -21,13 +21,13 @@ export class TimeoutSource<
   }
 
   consume(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    handler: DefaultConsumer.Handler<VALUE>,
+    options?: DefaultConsumer.Options<VALUE>,
+  ): DefaultConsumer<VALUE> {
     const { init, ...rest } = options ?? {};
     const { ms, value } = this;
 
-    return new Consumer(handler, {
+    return new DefaultConsumer(handler, {
       ...rest,
 
       init: (consumer) => {

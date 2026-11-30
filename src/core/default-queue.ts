@@ -4,7 +4,7 @@ import { Queue } from "./queue";
 
 /**
  * Default singly-linked-list FIFO queue implementation.
- * Used by {@link Consumer} to buffer values when no credit is available.
+ * Used by {@link DefaultConsumer} to buffer values when no credit is available.
  *
  * @template VALUE The type of values stored.
  */

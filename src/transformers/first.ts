@@ -1,6 +1,6 @@
 import { EMPTY } from "../core/consts";
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
@@ -23,9 +23,9 @@ export class First<
     super();
   }
   override consume(
-    handler: Consumer.Handler<VALUE | Empty>,
-    options?: Consumer.Options<VALUE | Empty> | undefined,
-  ): Consumer<VALUE | Empty> {
+    handler: DefaultConsumer.Handler<VALUE | Empty>,
+    options?: DefaultConsumer.Options<VALUE | Empty> | undefined,
+  ): DefaultConsumer<VALUE | Empty> {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
 

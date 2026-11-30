@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -23,15 +23,15 @@ export class Flat<
   }
 
   consume(
-    handler: Consumer.Handler<FlatArray<VALUE, DEPTH>>,
-    options?: Consumer.Options<FlatArray<VALUE, DEPTH>>,
-  ): Consumer<FlatArray<VALUE, DEPTH>> {
+    handler: DefaultConsumer.Handler<FlatArray<VALUE, DEPTH>>,
+    options?: DefaultConsumer.Options<FlatArray<VALUE, DEPTH>>,
+  ): DefaultConsumer<FlatArray<VALUE, DEPTH>> {
     const { next, terminate, ...rest } = options ?? {};
 
     let cursor = 0;
     let values = [] as any[];
 
-    const output$ = new Consumer<FlatArray<VALUE, DEPTH>>(handler, {
+    const output$ = new DefaultConsumer<FlatArray<VALUE, DEPTH>>(handler, {
       ...rest,
       next(consumer) {
         if (cursor === values.length) {

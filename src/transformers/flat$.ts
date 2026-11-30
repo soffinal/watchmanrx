@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { isConsumable, ValueOfConsumable } from "../core/types";
 
@@ -33,12 +33,12 @@ export class Flat$<
     return flat$;
   }
   consume(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    handler: DefaultConsumer.Handler<VALUE>,
+    options?: DefaultConsumer.Options<VALUE>,
+  ): DefaultConsumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
-    const output$ = new Consumer(handler, {
+    const output$ = new DefaultConsumer(handler, {
       ...rest,
       next(c) {
         v$.next();
@@ -72,7 +72,7 @@ export class Flat$<
       },
       { terminate: (_, r) => output$.terminate(r) },
     );
-    let v$: Consumer<any> = input$;
+    let v$: DefaultConsumer<any> = input$;
 
     return output$;
   }

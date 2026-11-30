@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
@@ -21,9 +21,9 @@ export class TakeUntil<
     super();
   }
   consume(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    handler: DefaultConsumer.Handler<VALUE>,
+    options?: DefaultConsumer.Options<VALUE>,
+  ): DefaultConsumer<VALUE> {
     const { terminate, ...rest } = options ?? {};
 
     const output$ = this.$input.consume(handler, {

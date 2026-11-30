@@ -13,7 +13,7 @@ npm install watchmanrx
 - [Quick start](#quick-start)
 - [Core concepts](#core-concepts)
   - [Consumable](#consumable)
-  - [Consumer](#consumer)
+  - [DefaultConsumer](#consumer)
   - [Source](#source)
   - [Stream](#stream)
 - [Sources](#sources)
@@ -60,11 +60,11 @@ source.pipe(listen((value) => console.log(value)));
 
 At first glance this looks like any other reactive/streaming library,but it's fundamentally different.
 
-There is a `Consumable` and it need to be consumed by a one or more `Consumer`(s),this concept is well known but here we go deeper and explore many concepts about the relation between them.
+There is a `Consumable` and it need to be consumed by a one or more `DefaultConsumer`(s),this concept is well known but here we go deeper and explore many concepts about the relation between them.
 
 Because this library is self referenced ,each primitive require the others primitives and even it self, we can't have a linear and progressive guidline, but when you use it all of that will make sense.
 
-to put you in the context here is the five core primitives : `Consumable`,`Consumer`,`Source`, `Stream` and `Transformer`. -`Source` is a `Consumable` and have many implementations. -`Stream` and `Transformer` are `Source`.
+to put you in the context here is the five core primitives : `Consumable`,`DefaultConsumer`,`Source`, `Stream` and `Transformer`. -`Source` is a `Consumable` and have many implementations. -`Stream` and `Transformer` are `Source`.
 
 Now we will dive deep into each one.
 
@@ -72,22 +72,22 @@ Now we will dive deep into each one.
 
 > [API Reference →](./API_REF.md#consumablevalue--interface)
 
-The base contract of the library. Any object with a `consume` method is a `Consumable` and `consume` must return a `Consumer`.
+The base contract of the library. Any object with a `consume` method is a `Consumable` and `consume` must return a `DefaultConsumer`.
 
-### Consumer
+### DefaultConsumer
 
 > [API Reference →](./API_REF.md#consumervalue--class)
 
-The fundamental unit of consumption. A `Consumer` receives values and controls its own processing rate through a **credit system**: a value is only processed when the consumer has credit, granted by calling its `.next()` method. Values pushed without available credit are buffered in an internal FIFO queue and drained in order as credit is granted.
+The fundamental unit of consumption. A `DefaultConsumer` receives values and controls its own processing rate through a **credit system**: a value is only processed when the consumer has credit, granted by calling its `.next()` method. Values pushed without available credit are buffered in an internal FIFO queue and drained in order as credit is granted.
 
 > **Note:** queue is an interface, so you can provide any implementation (e.g RingBufferQueue, ObjectPoolQueue,SizedQueue,TTLQueue,...etc) this library provide a default one and its an unbounded linked list queue.
 
-Generally you will not create a `Consumer` manually since you get it from a `Consumable`.
+Generally you will not create a `DefaultConsumer` manually since you get it from a `Consumable`.
 
 ```ts
-import { Consumer } from "watchmanrx";
+import { DefaultConsumer } from "watchmanrx";
 
-const consumer = new Consumer<number>((self, value) => {
+const consumer = new DefaultConsumer<number>((self, value) => {
   console.log(value);
   self.next(); // grant credit for the next value
 });
@@ -103,7 +103,7 @@ consumer.terminate("complete");
 consumer.terminate("abort");
 ```
 
-Beyond receiving and processing values, a `Consumer` is fully introspectable. Every internal moment is consumable as a first-class `Source` you can pipe and compose:
+Beyond receiving and processing values, a `DefaultConsumer` is fully introspectable. Every internal moment is consumable as a first-class `Source` you can pipe and compose:
 
 | Event              | Yields                                             |
 | ------------------ | -------------------------------------------------- |
@@ -120,14 +120,14 @@ A property `inProcessValue` holds the value currently being handled, accessible 
 
 ```ts
 {
-  using consumer = new Consumer<number>(handler, options); // terminates with "abort" on scope exit
+  using consumer = new DefaultConsumer<number>(handler, options); // terminates with "abort" on scope exit
 }
 {
-  await using consumer = new Consumer<number>(handler, options); // terminates with "complete" on scope exit
+  await using consumer = new DefaultConsumer<number>(handler, options); // terminates with "complete" on scope exit
 }
 ```
 
-This makes a `Consumer` a self-contained execution unit you can monitor, trace, and build flow control around — without touching the pipeline itself.
+This makes a `DefaultConsumer` a self-contained execution unit you can monitor, trace, and build flow control around — without touching the pipeline itself.
 
 ### Source
 

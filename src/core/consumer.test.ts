@@ -1,11 +1,11 @@
 import {} from "bun";
 import { describe, it, expect, mock } from "bun:test";
-import { Consumer } from "./consumer";
+import { DefaultConsumer } from "./consumer";
 import { Stream } from "./stream";
 
-function collect<T>(setup: (consumer: Consumer<T>) => void): T[] {
+function collect<T>(setup: (consumer: DefaultConsumer<T>) => void): T[] {
   const results: T[] = [];
-  const consumer = new Consumer<T>((self, v) => {
+  const consumer = new DefaultConsumer<T>((self, v) => {
     results.push(v);
     self.next();
   });
@@ -14,11 +14,11 @@ function collect<T>(setup: (consumer: Consumer<T>) => void): T[] {
   return results;
 }
 
-describe("Consumer", () => {
+describe("DefaultConsumer", () => {
   describe("credit system", () => {
     it("does not process values without credit", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
         self.next();
       });
@@ -29,7 +29,7 @@ describe("Consumer", () => {
 
     it("processes value immediately when credit is available", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
         self.next();
       });
@@ -40,7 +40,7 @@ describe("Consumer", () => {
 
     it("queues values and drains in order when credit is granted", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
         self.next();
       });
@@ -52,7 +52,7 @@ describe("Consumer", () => {
     });
 
     it("tracks credit count correctly", () => {
-      const consumer = new Consumer<number>((self, v) => {});
+      const consumer = new DefaultConsumer<number>((self, v) => {});
       consumer.next();
       consumer.next();
       expect(consumer.credit).toBe(2);
@@ -63,13 +63,13 @@ describe("Consumer", () => {
 
   describe("status lifecycle", () => {
     it("starts as active", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new DefaultConsumer<number>(() => {});
       expect(consumer.status).toBe("active");
     });
 
     it("abort terminates immediately and clears queue", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
         self.next();
       });
@@ -82,7 +82,7 @@ describe("Consumer", () => {
 
     it("complete drains queue before terminating", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
       });
       consumer.push(1);
@@ -98,7 +98,7 @@ describe("Consumer", () => {
 
     it("push is no-op after termination", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new DefaultConsumer<number>((self, v) => {
         results.push(v);
         self.next();
       });
@@ -109,7 +109,7 @@ describe("Consumer", () => {
     });
 
     it("next is no-op after termination", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new DefaultConsumer<number>(() => {});
       consumer.terminate("abort");
       expect(() => consumer.next()).not.toThrow();
       expect(consumer.credit).toBe(0);
@@ -119,7 +119,7 @@ describe("Consumer", () => {
   describe("options", () => {
     it("calls init on construction and cleanup on termination", () => {
       const cleanup = mock((reason: string) => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new DefaultConsumer<number>((self) => self.next(), {
         init: () => cleanup,
       });
       consumer.terminate("complete");
@@ -128,7 +128,7 @@ describe("Consumer", () => {
 
     it("calls next option when credit is granted with empty queue", () => {
       const onNext = mock(() => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new DefaultConsumer<number>((self) => self.next(), {
         next: onNext,
       });
       consumer.next();
@@ -137,7 +137,7 @@ describe("Consumer", () => {
 
     it("calls terminate option on termination", () => {
       const onTerminate = mock(() => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new DefaultConsumer<number>((self) => self.next(), {
         terminate: onTerminate,
       });
       consumer.terminate("complete");
@@ -146,7 +146,7 @@ describe("Consumer", () => {
 
     it("calls drain option when complete is called with queued values", () => {
       const onDrain = mock(() => {});
-      const consumer = new Consumer<number>((self, v) => self.next(), {
+      const consumer = new DefaultConsumer<number>((self, v) => self.next(), {
         drain: onDrain,
       });
       consumer.push(1);
@@ -169,12 +169,12 @@ describe("Consumer", () => {
 
   describe("Symbol.dispose/asyncDipose", () => {
     it("terminates with abort via using keyword pattern", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new DefaultConsumer<number>(() => {});
       consumer[Symbol.dispose]();
       expect(consumer.status).toBe("abort");
     });
     it("terminates with complete via await using keyword pattern", async () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new DefaultConsumer<number>(() => {});
       await consumer[Symbol.asyncDispose]();
       expect(consumer.status).toBe("complete");
     });

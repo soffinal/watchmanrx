@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { DefaultSizedQueue } from "../core/default-sized-queue";
 import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
@@ -42,12 +42,12 @@ export class Latest<
       .next();
   }
   override consume(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    handler: DefaultConsumer.Handler<VALUE>,
+    options?: DefaultConsumer.Options<VALUE> | undefined,
+  ): DefaultConsumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
-    const output$ = new Consumer(handler, {
+    const output$ = new DefaultConsumer(handler, {
       ...rest,
       next(c) {
         input$.next();

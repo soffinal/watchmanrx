@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { last } from "./last";
 /**
@@ -17,9 +17,9 @@ export class Sum<INPUT extends Consumable<number>> extends Source<number> {
   }
 
   override consume(
-    handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number>,
-  ): Consumer<number> {
+    handler: DefaultConsumer.Handler<number>,
+    options?: DefaultConsumer.Options<number>,
+  ): DefaultConsumer<number> {
     let total = 0;
 
     return this.$input.consume((c, v) => {

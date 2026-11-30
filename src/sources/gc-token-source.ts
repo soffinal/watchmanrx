@@ -1,4 +1,4 @@
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 
 /**
@@ -18,11 +18,11 @@ export class GCTokenSource extends Source<void> {
     this.ref = new WeakRef(token);
   }
   consume(
-    handler: Consumer.Handler<void>,
-    options?: Consumer.Options<void> | undefined,
-  ): Consumer<void> {
+    handler: DefaultConsumer.Handler<void>,
+    options?: DefaultConsumer.Options<void> | undefined,
+  ): DefaultConsumer<void> {
     const { init, ...rest } = options ?? {};
-    return new Consumer(handler, {
+    return new DefaultConsumer(handler, {
       ...rest,
       init: (c) => {
         const obj = this.ref.deref();

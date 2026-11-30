@@ -1,5 +1,5 @@
 import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 import { ValueOfConsumable, Error } from "../core/types";
 
@@ -22,12 +22,12 @@ export class Safe<
     super();
   }
   override consume(
-    handler: Consumer.Handler<VALUE | Error<any>>,
-    options?: Consumer.Options<VALUE | Error<any>> | undefined,
-  ): Consumer<VALUE | Error<any>> {
+    handler: DefaultConsumer.Handler<VALUE | Error<any>>,
+    options?: DefaultConsumer.Options<VALUE | Error<any>> | undefined,
+  ): DefaultConsumer<VALUE | Error<any>> {
     const { next, terminate, ...rest } = options ?? {};
 
-    const output$ = new Consumer(handler, {
+    const output$ = new DefaultConsumer(handler, {
       ...rest,
       next(c) {
         try {

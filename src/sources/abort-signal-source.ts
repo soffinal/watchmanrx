@@ -1,4 +1,4 @@
-import { Consumer } from "../core/consumer";
+import { DefaultConsumer } from "../core/default-consumer";
 import { Source } from "../core/source";
 
 /**
@@ -16,14 +16,14 @@ export class AbortSignalSource extends Source<void> {
     super();
   }
   consume(
-    handler: Consumer.Handler<void>,
-    options?: Consumer.Options<void>,
-  ): Consumer<void> {
+    handler: DefaultConsumer.Handler<void>,
+    options?: DefaultConsumer.Options<void>,
+  ): DefaultConsumer<void> {
     const { init, terminate, ...rest } = options ?? {};
 
     let abortController = new AbortController();
 
-    return new Consumer(handler, {
+    return new DefaultConsumer(handler, {
       ...rest,
       init: (consumer) => {
         if (this.signal.aborted) {
