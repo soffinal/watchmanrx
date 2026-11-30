@@ -1,9 +1,9 @@
 import { SourceDriver, Status, TerminateReason } from "./types";
 import { Consumer } from "./consumer";
 import { EMPTY_THIS_FUNCTION } from "./consts";
-import { DefaultConsumerSet } from "./default-consumer-set";
+import { DefaultConsumerSet } from "./default-consumer-group";
 import { Source } from "./source";
-import { ConsumerSet } from "./consumer-set";
+import { ConsumerGroup } from "./consumer-group";
 import { Consumable } from "./consumable";
 
 /**
@@ -33,7 +33,7 @@ export class Stream<VALUE>
 
   private _options: Stream.Options<VALUE>;
   private _events: Stream.Events<VALUE>;
-  private _consumerSet: ConsumerSet<VALUE>;
+  private _consumerSet: ConsumerGroup<VALUE>;
   private _status: Status;
   private _initCleanup?: (reason: TerminateReason) => void;
   private pulling = false;
@@ -94,8 +94,8 @@ export class Stream<VALUE>
     this._options[name] = value;
     return this;
   }
-  /**  {@link ConsumerSet} is the consumers manager*/
-  get consumerSet(): ConsumerSet<VALUE> {
+  /**  {@link ConsumerGroup} is the consumers manager*/
+  get consumerSet(): ConsumerGroup<VALUE> {
     return this._consumerSet;
   }
   get status(): Status {
@@ -400,7 +400,7 @@ export namespace Stream {
 
   export interface Options<VALUE> {
     name?: string;
-    consumerSetFactory?: () => ConsumerSet<VALUE>;
+    consumerSetFactory?: () => ConsumerGroup<VALUE>;
     consumerFactory?: (
       handler: Consumer.Handler<VALUE>,
       options?: Consumer.Options<VALUE>,

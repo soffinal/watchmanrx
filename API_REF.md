@@ -138,7 +138,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 | Option                | Type                                                                                      | Description                                            |
 | --------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `name`                | `string`                                                                                  | Name override                                          |
-| `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                                | Custom ConsumerSet                                     |
+| `consumerSetFactory`  | `() => ConsumerGroup<VALUE>`                                                              | Custom ConsumerGroup                                   |
 | `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options<VALUE>) => Consumer<VALUE>` | Custom Consumer fabric                                 |
 | `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)`             | Setup; return cleanup fn                               |
 | `push`                | `(stream: Stream<VALUE>, value: VALUE) => void`                                           | Called on every push                                   |
@@ -156,7 +156,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 | Property      | Type                    | Description                                    |
 | ------------- | ----------------------- | ---------------------------------------------- |
 | `status`      | `Stream.Status`         | `"active" \| "drain" \| "complete" \| "abort"` |
-| `consumerSet` | `ConsumerSet<VALUE>`    | Manages all consumers                          |
+| `consumerSet` | `ConsumerGroup<VALUE>`  | Manages all consumers                          |
 | `options`     | `Stream.Options<VALUE>` | Current options                                |
 
 **Event Sources**
@@ -226,7 +226,7 @@ FIFO queue used internally by `Consumer`.
 
 ---
 
-### `ConsumerSet<VALUE>` — interface
+### `ConsumerGroup<VALUE>` — interface
 
 Manages the set of consumers a `Stream` broadcasts to.
 

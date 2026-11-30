@@ -1,6 +1,6 @@
 import {} from "bun";
 import { describe, it, expect } from "bun:test";
-import { DefaultConsumerSet } from "./default-consumer-set";
+import { DefaultConsumerSet } from "./default-consumer-group";
 import { Consumer } from "./consumer";
 
 function makeConsumer(results: number[]) {
