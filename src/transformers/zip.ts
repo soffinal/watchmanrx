@@ -18,8 +18,8 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
 export class Zip<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
+  INPUT extends Consumable,
+  OTHERS extends Consumable[],
 > extends Source<ZipedArray<[INPUT, ...OTHERS]>> {
   private $inputs: [INPUT, ...OTHERS];
   private _$rest?: Stream<
@@ -105,9 +105,8 @@ export class Zip<
  * s1.pipe(zip(s2)).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export function zip<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
->(...others: OTHERS) {
+export function zip<INPUT extends Consumable, OTHERS extends Consumable[]>(
+  ...others: OTHERS
+) {
   return ($input: INPUT) => new Zip($input, others);
 }

@@ -17,7 +17,7 @@ import { ValueOfConsumable } from "../core/types";
  * shared.pipe(listen(v => console.log('A', v)));
  * shared.pipe(listen(v => console.log('B', v)));
  */
-export function share<INPUT extends Consumable.AnyConsumable>(
+export function share<INPUT extends Consumable>(
   options?: Stream.FromOptions<ValueOfConsumable<INPUT>>,
 ) {
   return ($input: INPUT) =>

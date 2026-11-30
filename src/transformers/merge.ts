@@ -14,8 +14,8 @@ import { ValueOfConsumable } from "../core/types";
  * s1.pipe(merge(s2)).pipe(listen(console.log));
  */
 export class Merge<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
+  INPUT extends Consumable,
+  OTHERS extends Consumable[],
   VALUE extends ValueOfConsumable<INPUT> | ValueOfConsumable<OTHERS[number]> =
     | ValueOfConsumable<INPUT>
     | ValueOfConsumable<OTHERS[number]>,
@@ -89,9 +89,8 @@ export class Merge<
  * const s2 = intervalSource(700).pipe(map(() => 'B'));
  * s1.pipe(merge(s2)).pipe(listen(console.log));
  */
-export function merge<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
->(...others: OTHERS) {
+export function merge<INPUT extends Consumable, OTHERS extends Consumable[]>(
+  ...others: OTHERS
+) {
   return ($input: INPUT) => new Merge($input, others);
 }

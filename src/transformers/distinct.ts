@@ -13,14 +13,14 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource({id:1},{id:1},{id:2}).pipe(distinct(v => v.id)).pipe(listen(console.log));
  */
 export class Distinct<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   KEY = VALUE,
 > extends Source<VALUE> {
   constructor(
     private $input: INPUT,
     private keySelector?: (value: VALUE) => KEY,
-    private $flushes?: Consumable.AnyConsumable,
+    private $flushes?: Consumable,
   ) {
     super();
   }
@@ -91,9 +91,9 @@ export class Distinct<
  */
 
 export function distinct<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   KEY = VALUE,
->(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable.AnyConsumable) {
+>(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable) {
   return ($input: INPUT) => new Distinct($input, keySelector, $flushes);
 }

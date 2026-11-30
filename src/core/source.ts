@@ -106,11 +106,6 @@ export abstract class Source<VALUE>
   }
 }
 
-export namespace Source {
-  export type AnySource = Source<any>;
-  export type CollectOptions<SYNC extends boolean> = { sync?: SYNC };
-}
-
 class SourceProxy<VALUE> extends Source<VALUE> {
   constructor(private $consumable: Consumable<VALUE>) {
     super();

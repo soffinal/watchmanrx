@@ -9,9 +9,7 @@ import { pump } from "./pump";
  * @example
  * valuesSource(1, 2, 3).pipe(console('result:'));
  */
-export function Console<INPUT extends Consumable.AnyConsumable>(
-  label?: string,
-) {
+export function Console<INPUT extends Consumable>(label?: string) {
   return ($input: INPUT) =>
     ($input instanceof Source ? $input : Source.from($input))
       .pipe(print(label))

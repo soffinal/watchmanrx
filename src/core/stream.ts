@@ -24,7 +24,7 @@ import { Consumable } from "./consumable";
  * stream.pushMany(1,2,3);
  * stream.terminate("complete");
  */
-export class Stream<VALUE>
+export class Stream<VALUE = any>
   extends Source<VALUE>
   implements Disposable, AsyncDisposable
 {
@@ -396,8 +396,6 @@ export class Stream<VALUE>
 }
 
 export namespace Stream {
-  export type AnyStream = Stream<any>;
-
   export interface Options<VALUE> {
     name?: string;
     consumerSetFactory?: () => ConsumerGroup<VALUE>;

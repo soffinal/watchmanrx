@@ -13,11 +13,8 @@ import { passive } from "./passive";
  * intervalSource(500).pipe(scope(lifetime)).pipe(listen(console.log));
  */
 export class Scope<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -62,11 +59,8 @@ export class Scope<
  * intervalSource(500).pipe(scope(lifetime)).pipe(listen(console.log));
  */
 export function scope<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
 >(...others: OTHERS) {
   return ($input: INPUT) => new Scope($input, others);
 }

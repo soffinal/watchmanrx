@@ -22,7 +22,7 @@ import { valuesSource } from "../sources/values-source";
     stream.push(inner2);
  */
 export class Switch$<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT, 1> = ValueOfConsumable<INPUT, 1>,
 > extends Source<VALUE> {
   constructor(private $input: INPUT) {
@@ -101,6 +101,6 @@ export class Switch$<
     stream.push(3);
     stream.push(inner2);
  */
-export function switch$<INPUT extends Consumable.AnyConsumable>() {
+export function switch$<INPUT extends Consumable>() {
   return ($input: INPUT) => new Switch$($input);
 }

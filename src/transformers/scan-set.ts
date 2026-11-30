@@ -13,7 +13,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(scanSet()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
  */
 export class ScanSet<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<Set<VALUE>> {
   constructor(private $input: INPUT) {
@@ -50,6 +50,6 @@ export class ScanSet<
  * @example
  * valuesSource(1, 2, 3).pipe(scanSet()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
  */
-export function scanSet<INPUT extends Consumable.AnyConsumable>() {
+export function scanSet<INPUT extends Consumable>() {
   return ($input: INPUT) => new ScanSet($input);
 }

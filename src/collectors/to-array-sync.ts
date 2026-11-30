@@ -6,7 +6,7 @@ import { collectSync } from "../transformers/collect-sync";
 import { last } from "../transformers/last";
 import { ScanArray } from "../transformers/scan-array";
 
-export function toArraySync<INPUT extends Consumable.AnyConsumable>() {
+export function toArraySync<INPUT extends Consumable>() {
   return ($input: INPUT): ValueOfConsumable<INPUT>[] => {
     const value = new ScanArray($input).pipe(last()).pipe(collectSync());
     return value === EMPTY ? [] : value;

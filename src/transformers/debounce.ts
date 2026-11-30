@@ -11,7 +11,7 @@ import { ValueOfConsumable } from "../core/types";
  * stream.pipe(debounce(300)).pipe(listen(console.log));
  */
 export class Debounce<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
@@ -61,9 +61,6 @@ export class Debounce<
  * @example
  * stream.pipe(debounce(300)).pipe(listen(console.log));
  */
-export function debounce<
-  INPUT extends Consumable.AnyConsumable,
-  MS extends number,
->(ms: MS) {
+export function debounce<INPUT extends Consumable, MS extends number>(ms: MS) {
   return ($input: INPUT) => new Debounce($input, ms);
 }

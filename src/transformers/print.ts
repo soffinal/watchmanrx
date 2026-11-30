@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(print('val:')).pipe(listen());
  */
 export class Print<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -38,6 +38,6 @@ export class Print<
  * Creates a `print` transformer.
  * @param label Optional prefix label for console output.
  */
-export function print<INPUT extends Consumable.AnyConsumable>(label?: string) {
+export function print<INPUT extends Consumable>(label?: string) {
   return ($input: INPUT) => new Print($input, label);
 }

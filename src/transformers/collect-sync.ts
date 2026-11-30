@@ -11,7 +11,7 @@ import { Empty, ValueOfConsumable } from "../core/types";
  *
  * @returns value or EMPTY
  */
-export function collectSync<INPUT extends Consumable.AnyConsumable>() {
+export function collectSync<INPUT extends Consumable>() {
   return ($input: INPUT): ValueOfConsumable<INPUT> | Empty => {
     let value: any = EMPTY;
     $input

@@ -11,9 +11,7 @@ import { Source } from "../core/source";
  * @example
  * valuesSource('a','b','c').pipe(count()).pipe(last()).pipe(listen(console.log)); // 3
  */
-export class Count<
-  INPUT extends Consumable.AnyConsumable,
-> extends Source<number> {
+export class Count<INPUT extends Consumable> extends Source<number> {
   constructor(private $input: INPUT) {
     super();
   }
@@ -39,6 +37,6 @@ export class Count<
  * @example
  * valuesSource('a','b','c').pipe(count()).pipe(last()).pipe(listen(console.log)); // 3
  */
-export function count<INPUT extends Consumable.AnyConsumable>() {
+export function count<INPUT extends Consumable>() {
   return ($input: INPUT) => new Count($input);
 }

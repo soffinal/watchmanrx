@@ -16,7 +16,7 @@ import { ValueOfConsumable } from "../core/types";
  * setTimeout(() => buffered.pipe(listen(console.log)), 2000);
  */
 export class Latest<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   private queue?: DefaultSizedQueue<VALUE>;
@@ -81,6 +81,6 @@ export class Latest<
  * const buffered = intervalSource(300).pipe(share()).pipe(latest(2));
  * setTimeout(() => buffered.pipe(listen(console.log)), 2000);
  */
-export function latest<INPUT extends Consumable.AnyConsumable>(n: number) {
+export function latest<INPUT extends Consumable>(n: number) {
   return ($input: INPUT) => new Latest($input, n);
 }

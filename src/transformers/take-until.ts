@@ -11,12 +11,12 @@ import { ValueOfConsumable } from "../core/types";
  * intervalSource(200).pipe(takeUntil(stop)).pipe(listen(console.log));
  */
 export class TakeUntil<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
     readonly $input: INPUT,
-    private $notifier: Consumable.AnyConsumable,
+    private $notifier: Consumable,
   ) {
     super();
   }
@@ -60,8 +60,6 @@ export class TakeUntil<
  * const stop = timeoutSource(1000);
  * intervalSource(200).pipe(takeUntil(stop)).pipe(listen(console.log));
  */
-export function takeUntil<INPUT extends Consumable.AnyConsumable>(
-  $notifier: Consumable.AnyConsumable,
-) {
+export function takeUntil<INPUT extends Consumable>($notifier: Consumable) {
   return ($input: INPUT) => new TakeUntil($input, $notifier);
 }

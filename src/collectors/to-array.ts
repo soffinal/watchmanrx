@@ -6,7 +6,7 @@ import { collect } from "../transformers/collect";
 import { last } from "../transformers/last";
 import { ScanArray } from "../transformers/scan-array";
 
-export function toArray<INPUT extends Consumable.AnyConsumable>() {
+export function toArray<INPUT extends Consumable>() {
   return async ($input: INPUT): Promise<ValueOfConsumable<INPUT>[]> =>
     new ScanArray($input)
       .pipe(last())

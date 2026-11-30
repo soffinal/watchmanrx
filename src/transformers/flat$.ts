@@ -11,7 +11,7 @@ import { isConsumable, ValueOfConsumable } from "../core/types";
  * valuesSource(valuesSource(1,2), valuesSource(3,4)).pipe(flat$()).pipe(listen(console.log)); // 1,2,3,4
  */
 export class Flat$<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   DEPTH extends number = 1,
   VALUE extends ValueOfConsumable<INPUT, DEPTH> = ValueOfConsumable<
     INPUT,
@@ -88,9 +88,8 @@ export class Flat$<
  * valuesSource(valuesSource(1,2), valuesSource(3,4)).pipe(flat$()).pipe(listen(console.log)); // 1,2,3,4
  */
 
-export function flat$<
-  INPUT extends Consumable.AnyConsumable,
-  DEPTH extends number = 1,
->(depth = 1 as DEPTH) {
+export function flat$<INPUT extends Consumable, DEPTH extends number = 1>(
+  depth = 1 as DEPTH,
+) {
   return ($input: INPUT) => new Flat$($input, depth);
 }

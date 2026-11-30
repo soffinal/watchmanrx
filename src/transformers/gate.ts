@@ -12,7 +12,7 @@ import { ValueOfConsumable } from "../core/types";
  * intervalSource(500).pipe(gate(toggle)).pipe(listen(console.log));
  */
 export class Gate<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -74,8 +74,6 @@ export class Gate<
  * const toggle = intervalSource(3000).pipe(map((_, i) => i % 2 === 0));
  * intervalSource(500).pipe(gate(toggle)).pipe(listen(console.log));
  */
-export function gate<INPUT extends Consumable.AnyConsumable>(
-  control: Consumable<boolean>,
-) {
+export function gate<INPUT extends Consumable>(control: Consumable<boolean>) {
   return ($input: INPUT) => new Gate($input, control);
 }

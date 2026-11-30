@@ -20,7 +20,7 @@ import { last } from "./last";
     .pipe(listen(console.log)); // 6
  */
 export class Scan<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   ACC,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<ACC> {
@@ -61,7 +61,7 @@ export class Scan<
     .pipe(listen(console.log)); // 6
  */
 export function scan<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   ACC,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(acc: ACC, reducer: (acc: ACC, value: VALUE) => ACC) {

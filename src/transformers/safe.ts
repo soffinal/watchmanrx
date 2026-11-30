@@ -11,8 +11,8 @@ import { ValueOfConsumable, Error } from "../core/types";
  * valuesSource(1,2,3).pipe(safe(map(v => { if(v===2) throw 'bad'; return v; }))).pipe(listen(console.log));
  */
 export class Safe<
-  INPUT extends Consumable.AnyConsumable,
-  OUTPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
+  OUTPUT extends Consumable,
   VALUE extends ValueOfConsumable<OUTPUT> = ValueOfConsumable<OUTPUT>,
 > extends Source<VALUE | Error<any>> {
   constructor(
@@ -60,9 +60,8 @@ export class Safe<
  * @example
  * valuesSource(1,2,3).pipe(safe(map(v => { if(v===2) throw 'bad'; return v; }))).pipe(listen(console.log));
  */
-export function safe<
-  INPUT extends Consumable.AnyConsumable,
-  OUTPUT extends Consumable.AnyConsumable,
->(fn: ($input: INPUT) => OUTPUT) {
+export function safe<INPUT extends Consumable, OUTPUT extends Consumable>(
+  fn: ($input: INPUT) => OUTPUT,
+) {
   return ($input: INPUT) => new Safe($input, fn);
 }

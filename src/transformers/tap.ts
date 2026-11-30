@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(tap(v => console.log('side effect', v))).pipe(listen());
  */
 export class Tap<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -39,7 +39,7 @@ export class Tap<
  * valuesSource(1, 2, 3).pipe(tap(v => console.log('side effect', v))).pipe(listen());
  */
 export function tap<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(fn: (value: VALUE, index: number) => void) {
   return ($input: INPUT) => new Tap($input, fn);

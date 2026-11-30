@@ -11,7 +11,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1,2,3,4,5).pipe(batch(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
 export class Batch<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE[]> {
   constructor(
@@ -64,6 +64,6 @@ export class Batch<
  * @example
  * valuesSource(1,2,3,4,5).pipe(batch(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
-export function batch<INPUT extends Consumable.AnyConsumable>(size: number) {
+export function batch<INPUT extends Consumable>(size: number) {
   return (input: INPUT) => new Batch(input, size);
 }

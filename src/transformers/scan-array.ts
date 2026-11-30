@@ -13,7 +13,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
  */
 export class ScanArray<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE[]> {
   constructor(private $input: INPUT) {
@@ -50,6 +50,6 @@ export class ScanArray<
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
  */
-export function scanArray<INPUT extends Consumable.AnyConsumable>() {
+export function scanArray<INPUT extends Consumable>() {
   return ($input: INPUT) => new ScanArray($input);
 }

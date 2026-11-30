@@ -12,7 +12,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, -1, 3).pipe(every(v => v > 0)).pipe(last()).pipe(listen(console.log)); // false
  */
 export class Every<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<boolean> {
   constructor(
@@ -59,7 +59,7 @@ export class Every<
  * valuesSource(1, -1, 3).pipe(every(v => v > 0)).pipe(last()).pipe(listen(console.log)); // false
  */
 export function every<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate: (value: VALUE, index: number) => boolean) {
   return ($input: INPUT) => new Every($input, predicate);

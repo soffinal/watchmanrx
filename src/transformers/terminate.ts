@@ -10,7 +10,7 @@ import { TerminateReason } from "../core/types";
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'
  */
 export class Terminate<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
 > extends Source<TerminateReason> {
   constructor(private $input: INPUT) {
     super();
@@ -38,6 +38,6 @@ export class Terminate<
  * @example
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'
  */
-export function terminate<INPUT extends Consumable.AnyConsumable>() {
+export function terminate<INPUT extends Consumable>() {
   return ($input: INPUT) => new Terminate($input);
 }

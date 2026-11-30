@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3, 4).pipe(takeWhile(v => v < 3)).pipe(listen(console.log)); // 1, 2
  */
 export class TakeWhile<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -42,7 +42,7 @@ export class TakeWhile<
  * valuesSource(1, 2, 3, 4).pipe(takeWhile(v => v < 3)).pipe(listen(console.log)); // 1, 2
  */
 export function takeWhile<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate: (value: VALUE) => boolean) {
   return ($input: INPUT) => new TakeWhile($input, predicate);

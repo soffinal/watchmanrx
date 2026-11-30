@@ -84,12 +84,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   set handler(handler: Consumer.Handler<VALUE>) {
     this._handler = handler;
   }
-  get options(): Consumer.Options<VALUE> {
-    return this._options;
-  }
-  set options(options: Omit<Consumer.Options<VALUE>, "queueFactory" | "init">) {
-    this._options = options;
-  }
+
   getOption<NAME extends keyof Consumer.Options<VALUE>>(
     name: NAME,
   ): Consumer.Options<VALUE>[NAME] {
@@ -117,9 +112,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   get credit(): number {
     return this._credit;
   }
-  get queueSize(): number {
-    return this._queue?.size ?? 0;
-  }
+
   /**
    * Delivers a value to this consumer.
    * If credit is available and the queue is empty, the handler is called immediately.
@@ -183,7 +176,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
       this._handler(this, value);
       this._credit--;
     }
-    if (!this.queue?.size && this._status === "drain") {
+    if (!this._queue?.size && this._status === "drain") {
       this._queue = undefined;
       this.terminate("complete");
     }

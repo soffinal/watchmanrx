@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3, 4).pipe(skipWhile(v => v < 3)).pipe(listen(console.log)); // 3, 4
  */
 export class SkipWhile<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -42,7 +42,7 @@ export class SkipWhile<
  * valuesSource(1, 2, 3, 4).pipe(skipWhile(v => v < 3)).pipe(listen(console.log)); // 3, 4
  */
 export function skipWhile<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate: (value: VALUE) => boolean) {
   return ($input: INPUT) => new SkipWhile($input, predicate);

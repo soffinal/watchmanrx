@@ -16,8 +16,8 @@ import { Empty, ValueOfConsumable } from "../core/types";
  * new Combine(s1,s2).pipe(listen(console.log));
  */
 export class Combine<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
+  INPUT extends Consumable,
+  OTHERS extends Consumable[],
   VALUE extends [
     ValueOfConsumable<INPUT> | Empty,
     ...{ [K in keyof OTHERS]: ValueOfConsumable<OTHERS[K]> | Empty },
@@ -95,9 +95,8 @@ export class Combine<
  * const s2 = valuesSource('a','b').pipe(delay(200));
  * s1.pipe(combine(s2)).pipe(listen(console.log));
  */
-export function combine<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
->(...others: OTHERS) {
+export function combine<INPUT extends Consumable, OTHERS extends Consumable[]>(
+  ...others: OTHERS
+) {
   return ($input: INPUT) => new Combine($input, others);
 }

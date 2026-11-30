@@ -11,12 +11,12 @@ import { ValueOfConsumable } from "../core/types";
  * stream.pipe(skipUntil(start)).pipe(listen(console.log));
  */
 export class SkipUntil<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
     readonly $input: INPUT,
-    private $notifier: Consumable.AnyConsumable,
+    private $notifier: Consumable,
   ) {
     super();
   }
@@ -62,8 +62,6 @@ export class SkipUntil<
  * const start = timeoutSource(600);
  * stream.pipe(skipUntil(start)).pipe(listen(console.log));
  */
-export function skipUntil<INPUT extends Consumable.AnyConsumable>(
-  $notifier: Consumable.AnyConsumable,
-) {
+export function skipUntil<INPUT extends Consumable>($notifier: Consumable) {
   return ($input: INPUT) => new SkipUntil($input, $notifier);
 }

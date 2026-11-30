@@ -50,6 +50,6 @@ export class ScanMap<
  * @example
  * valuesSource(1, 2, 3).pipe(scanMap()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
  */
-export function scanMap<INPUT extends Consumable.AnyConsumable>() {
+export function scanMap<INPUT extends Consumable>() {
   return ($input: INPUT) => new ScanMap($input);
 }

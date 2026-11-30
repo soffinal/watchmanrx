@@ -18,9 +18,9 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
  * new ZipSource(s1,s2).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export class ZipSource<
-  INPUTS extends Consumable.AnyConsumable[],
-> extends Source<ZipedArray<INPUTS>> {
+export class ZipSource<INPUTS extends Consumable[]> extends Source<
+  ZipedArray<INPUTS>
+> {
   private _$rest?: Stream<
     [...{ [K in keyof INPUTS]: ValueOfConsumable<INPUTS[K]> | Empty }]
   >;
@@ -97,8 +97,6 @@ export class ZipSource<
  * zipSource(s1,s2).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export function zipSource<INPUTS extends Consumable.AnyConsumable[]>(
-  ...$inputs: INPUTS
-) {
+export function zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS) {
   return new ZipSource($inputs);
 }

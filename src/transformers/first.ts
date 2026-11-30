@@ -13,7 +13,7 @@ import { Empty, ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(first()).pipe(listen(console.log)); // 1
  */
 export class First<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE | Empty> {
   constructor(
@@ -68,7 +68,7 @@ export class First<
  * valuesSource(1, 2, 3).pipe(first()).pipe(listen(console.log)); // 1
  */
 export function first<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate?: (value: VALUE, index: number) => boolean) {
   return ($input: INPUT) => new First($input, predicate);

@@ -11,7 +11,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource('a','b','c','d','e').pipe(range(1, 3)).pipe(listen(console.log)); // b, c, d
  */
 export class Range<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -48,9 +48,6 @@ export class Range<
  * @example
  * valuesSource('a','b','c','d','e').pipe(range(1, 3)).pipe(listen(console.log)); // b, c, d
  */
-export function range<INPUT extends Consumable.AnyConsumable>(
-  start: number,
-  offset: number,
-) {
+export function range<INPUT extends Consumable>(start: number, offset: number) {
   return ($input: INPUT) => new Range($input, start, offset);
 }

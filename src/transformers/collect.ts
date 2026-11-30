@@ -11,7 +11,7 @@ import { Empty, ValueOfConsumable } from "../core/types";
  *
  * @returns Promise that resolve with value or Empty
  */
-export function collect<INPUT extends Consumable.AnyConsumable>() {
+export function collect<INPUT extends Consumable>() {
   return ($input: INPUT): Promise<ValueOfConsumable<INPUT> | Empty> => {
     return new Promise<ValueOfConsumable<INPUT> | Empty>((resolve) => {
       $input

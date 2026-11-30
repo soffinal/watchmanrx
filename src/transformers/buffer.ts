@@ -12,7 +12,7 @@ import { ValueOfConsumable, SizedArray } from "../core/types";
  * valuesSource(1,2,3,4,5).pipe(buffer(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
 export class Buffer<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   SIZE extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<SizedArray<VALUE, SIZE>> {
@@ -76,9 +76,9 @@ export class Buffer<
  * @example
  * valuesSource(1,2,3,4,5).pipe(buffer(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
-export function buffer<
-  INPUT extends Consumable.AnyConsumable,
-  SIZE extends number,
->(size: SIZE, startBufferEvery = size) {
+export function buffer<INPUT extends Consumable, SIZE extends number>(
+  size: SIZE,
+  startBufferEvery = size,
+) {
   return ($input: INPUT) => new Buffer($input, size, startBufferEvery);
 }

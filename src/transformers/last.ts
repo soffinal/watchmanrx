@@ -12,7 +12,7 @@ import { Empty, ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(last(true)).pipe(listen(console.log)); // 3
  */
 export class Last<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   SAFE extends boolean = false,
   OUTPUT_VALUE extends SAFE extends true ? VALUE : VALUE | Empty =
@@ -58,9 +58,8 @@ export class Last<
  * @example
  * valuesSource(1, 2, 3).pipe(last(true)).pipe(listen(console.log)); // 3
  */
-export function last<
-  INPUT extends Consumable.AnyConsumable,
-  SAFE extends boolean = false,
->(safe = false as SAFE) {
+export function last<INPUT extends Consumable, SAFE extends boolean = false>(
+  safe = false as SAFE,
+) {
   return ($input: INPUT) => new Last($input, safe);
 }

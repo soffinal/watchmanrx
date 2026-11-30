@@ -11,7 +11,7 @@ import { ValueOfConsumable } from "../core/types";
  *  valuesSource(1, 2, 3).pipe(map( v => v * 2)).pipe(tap(console.log)).pipe(pump());
  */
 export class Pump<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   private $stream = new Stream<VALUE>();
@@ -39,6 +39,6 @@ export class Pump<
  * @example
  *  stream.pipe(map( v => v * 2)).pipe(tap(console.log)).pipe(pump());
  */
-export function pump<INPUT extends Consumable.AnyConsumable>() {
+export function pump<INPUT extends Consumable>() {
   return ($input: INPUT) => new Pump($input);
 }

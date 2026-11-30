@@ -14,7 +14,7 @@ import { ValueOfConsumable } from "../core/types";
  * new MergeSource(s1,s2).pipe(listen(console.log));
  */
 export class MergeSource<
-  INPUTS extends Consumable.AnyConsumable[],
+  INPUTS extends Consumable[],
   VALUE extends ValueOfConsumable<INPUTS[number]> = ValueOfConsumable<
     INPUTS[number]
   >,
@@ -83,8 +83,6 @@ export class MergeSource<
  * const s2 = intervalSource(700).pipe(map(() => 'B'));
  * mergeSource(s1,s2).pipe(listen(console.log));
  */
-export function mergeSource<INPUTS extends Consumable.AnyConsumable[]>(
-  ...$inputs: INPUTS
-) {
+export function mergeSource<INPUTS extends Consumable[]>(...$inputs: INPUTS) {
   return new MergeSource($inputs);
 }

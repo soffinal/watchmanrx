@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * intervalSource(100).pipe(take(3)).pipe(listen(console.log)); // 0, 1, 2
  */
 export class Take<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -41,6 +41,6 @@ export class Take<
  * intervalSource(100).pipe(take(3)).pipe(listen(console.log)); // 0, 1, 2
  */
 /** Creates a `take` transformer. @param count Number of values to take. */
-export function take<INPUT extends Consumable.AnyConsumable>(n: number) {
+export function take<INPUT extends Consumable>(n: number) {
   return ($input: INPUT) => new Take($input, n);
 }

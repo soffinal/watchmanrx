@@ -13,7 +13,7 @@ import { ValueOfConsumable } from "../core/types";
  * intervalSource(50).pipe(pace(500)).pipe(listen(console.log));
  */
 export class Pace<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
@@ -71,8 +71,6 @@ export class Pace<
  * @example
  * intervalSource(50).pipe(pace(500)).pipe(listen(console.log));
  */
-export function pace<INPUT extends Consumable.AnyConsumable, MS extends number>(
-  ms: MS,
-) {
+export function pace<INPUT extends Consumable, MS extends number>(ms: MS) {
   return ($input: INPUT) => new Pace($input, ms);
 }

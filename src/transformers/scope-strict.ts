@@ -14,11 +14,8 @@ import { Scope, scope } from "./scope";
  * intervalSource(300).pipe(scopeStrict(s1, s2)).pipe(listen(console.log)); // runs until both fire
  */
 export class ScopeStrict<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -64,11 +61,8 @@ export class ScopeStrict<
  * intervalSource(300).pipe(scopeStrict(s1, s2)).pipe(listen(console.log)); // runs until both fire
  */
 export function scopeStrict<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
 >(...others: OTHERS) {
   return ($input: INPUT) => new ScopeStrict($input, others);
 }

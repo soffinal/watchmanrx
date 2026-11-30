@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
  */
 export class Delay<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
@@ -44,9 +44,8 @@ export class Delay<
  *  @example
  * valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
  */
-export function delay<
-  INPUT extends Consumable.AnyConsumable,
-  MS extends number,
->(ms = 0 as MS) {
+export function delay<INPUT extends Consumable, MS extends number>(
+  ms = 0 as MS,
+) {
   return ($input: INPUT) => new Delay($input, ms);
 }
