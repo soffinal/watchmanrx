@@ -851,12 +851,12 @@ Delays each value by `ms` milliseconds using `setTimeout`. If `ms <= 0`, uses `q
 valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
 ```
 
-#### `delayOnce(ms)` — [ref](./API_REF.md#delayoncems)
+#### `tick(ms)` — [ref](./API_REF.md#delayoncems)
 
 Delays only the first value by `ms` milliseconds. All subsequent values pass through immediately.
 
 ```ts
-valuesSource(1, 2, 3).pipe(delayOnce(500)).pipe(listen(console.log)); // 1 delayed, 2 and 3 immediate
+valuesSource(1, 2, 3).pipe(tick(500)).pipe(listen(console.log)); // 1 delayed, 2 and 3 immediate
 ```
 
 #### `pace(ms)` — [ref](./API_REF.md#pacems)

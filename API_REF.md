@@ -817,12 +817,12 @@ delay(ms?: number)
 
 ---
 
-#### `delayOnce(ms)`
+#### `tick(ms)`
 
 Delays only the first value by `ms` ms. All subsequent values pass through immediately.
 
 ```ts
-delayOnce(ms: number)
+tick(ms: number)
 ```
 
 ---

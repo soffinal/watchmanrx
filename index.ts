@@ -39,7 +39,7 @@ export * from "./src/transformers/context";
 export * from "./src/transformers/count";
 export * from "./src/transformers/debounce";
 export * from "./src/transformers/delay";
-export * from "./src/transformers/delay-once";
+export * from "./src/transformers/tick";
 export * from "./src/transformers/distinct";
 export * from "./src/transformers/every";
 export * from "./src/transformers/filter";

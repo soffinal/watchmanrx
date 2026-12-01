@@ -11,8 +11,8 @@ import { ValueOfConsumable } from "../core/types";
  */
 export class Delay<
   INPUT extends Consumable,
-  MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
+  MS extends number = 0,
 > extends Source<VALUE> {
   constructor(
     readonly $input: INPUT,
@@ -44,7 +44,7 @@ export class Delay<
  *  @example
  * valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
  */
-export function delay<INPUT extends Consumable, MS extends number>(
+export function delay<INPUT extends Consumable, MS extends number = 0>(
   ms = 0 as MS,
 ) {
   return ($input: INPUT) => new Delay($input, ms);
