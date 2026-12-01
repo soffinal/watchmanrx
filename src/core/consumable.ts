@@ -8,7 +8,6 @@ import { Consumer } from "./consumer";
  * @template VALUE The type of values emitted.
  */
 export interface Consumable<VALUE = any> {
-  readonly name: string;
   consume(
     handler: Consumer.Handler<VALUE>,
     options?: Consumer.Options<VALUE>,

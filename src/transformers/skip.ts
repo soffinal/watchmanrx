@@ -28,7 +28,7 @@ export class Skip<
       if (count--) {
         c.next();
       } else {
-        c.handler = handler;
+        c["_handler"] = handler;
         handler(c, v);
       }
     }, options);

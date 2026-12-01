@@ -28,20 +28,16 @@ export class Stream<VALUE = any>
   extends Source<VALUE>
   implements Disposable, AsyncDisposable
 {
-  /** The number of instances (used for default names) */
-  private static instancesCount = -1;
-
   private _options: Stream.Options<VALUE>;
   private _events: Stream.Events<VALUE>;
   private _consumerSet: ConsumerSet<VALUE>;
   private _status: Status;
   private _initCleanup?: (reason: TerminateReason) => void;
-  private pulling = false;
+  private _pulling = false;
   private _requests = 0;
   private _lastRequestConsumer?: Consumer<VALUE>;
   constructor(options?: Stream.Options<VALUE>) {
-    super(options?.name ?? "stream");
-    Stream.instancesCount++;
+    super();
 
     this._options = options ?? {};
     this._events = {};
@@ -50,49 +46,23 @@ export class Stream<VALUE = any>
       this._options.consumerSetFactory?.() ?? new DefaultConsumerSet();
     this._status = "active";
 
-    if (this.status === "active")
-      this._initCleanup = this._options?.init?.(this);
+    this._initCleanup = this._options?.init?.(this);
   }
   /** Terminates the stream with `"complete"` when used with the `await using` keyword. */
   async [Symbol.asyncDispose]() {
     await new Promise<void>((resolve) => {
       const terminate = this._options.terminate;
-      this.setOption("terminate", (c, r) => {
+      this._options.terminate = (c, r) => {
         resolve();
         terminate?.(c, r);
-      });
+      };
+
       this.terminate("complete");
     });
   }
   /** Terminates the stream with `"abort"` when used with the `using` keyword. */
   [Symbol.dispose]() {
     this.terminate("abort");
-  }
-
-  get options(): Stream.Options<VALUE> {
-    return this._options;
-  }
-  set options(
-    options: Omit<Stream.Options<VALUE>, "consumerSetFactory" | "init">,
-  ) {
-    this._options = options;
-  }
-  getOption<NAME extends keyof Stream.Options<VALUE>>(
-    name: NAME,
-  ): Stream.Options<VALUE>[NAME] {
-    return this._options[name];
-  }
-  setOption<
-    NAME extends keyof Omit<
-      Stream.Options<VALUE>,
-      "consumerSetFactory" | "init"
-    >,
-  >(
-    name: NAME,
-    value: Omit<Stream.Options<VALUE>, "consumerSetFactory" | "init">[NAME],
-  ): this {
-    this._options[name] = value;
-    return this;
   }
   /**  {@link ConsumerSet} is the consumers manager*/
   get consumerSet(): ConsumerSet<VALUE> {
@@ -124,7 +94,6 @@ export class Stream<VALUE = any>
       })),
     );
   }
-
   /** Yields every {@link Consumer} created via {@link consume}. */
   get $consumerJoin(): Source<Consumer<VALUE>> {
     return Source.from(
@@ -191,7 +160,7 @@ export class Stream<VALUE = any>
    * @param value
    */
   push(value: VALUE): this {
-    this.pulling = false;
+    this._pulling = false;
     this._options.push?.(this, value);
     this._events.$push?.push(value);
     this._consumerSet.push(value);
@@ -234,8 +203,8 @@ export class Stream<VALUE = any>
     const consumerOptions: Consumer.Options<VALUE> = {
       ...rest,
       next: (consumer) => {
-        if (!this.pulling) {
-          this.pulling = true;
+        if (!this._pulling) {
+          this._pulling = true;
           this._options.fastestConsumerNext?.(this, consumer);
           this._events.$fastestConsumerNext?.push(consumer);
         }
@@ -339,7 +308,7 @@ export class Stream<VALUE = any>
 
   /**
    * Creates a `Stream` that pulls from a {@link Consumable} source.
-   * Bridges unicast sources into a multicast `Stream`, pulling from the source
+   * Bridges unicast sources into a multicast `Stream`, _pulling from the source
    * is triggered by the faster or slow consumer and all consumers will get the value,
    * so slower ones will buffer the value and consume it at their own pace.
    *

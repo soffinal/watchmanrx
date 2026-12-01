@@ -23,12 +23,12 @@ export class SkipWhile<
     handler: Consumer.Handler<VALUE>,
     options?: Consumer.Options<VALUE>,
   ): Consumer<VALUE> {
-    return this.$input.consume((consumer, value) => {
-      if (this.predicate(value)) {
-        consumer.next();
+    return this.$input.consume((c, v) => {
+      if (this.predicate(v)) {
+        c.next();
       } else {
-        consumer.handler = handler;
-        handler(consumer, value);
+        c["_handler"] = handler;
+        handler(c, v);
       }
     }, options);
   }

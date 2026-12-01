@@ -25,10 +25,6 @@ import { Queue } from "./queue";
  * consumer.push(2);
  */
 export class Consumer<VALUE> implements Disposable, AsyncDisposable {
-  /** The number of instances (used for default names) */
-  private static _refCount = -1;
-  /**Consumer name useful for tracing and targeting */
-  private _name: string;
   /** The current handler function. Replaced with a no-op after termination. */
   private _handler: Consumer.Handler<VALUE>;
   /** Consumer options including queue factory, lifecycle hooks, and credit callbacks. */
@@ -39,7 +35,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   private _queue?: Queue<VALUE>;
   /** Number of available credits (pending `next()` calls). */
   private _credit: number;
-
   /** Optional cleanup function returned by the `init` option. */
   private _initCleanup?: Consumer.InitCleanup;
 
@@ -47,10 +42,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
     handler: Consumer.Handler<VALUE>,
     options?: Consumer.Options<VALUE>,
   ) {
-    Consumer._refCount++;
-    if (Consumer._refCount === Number.MAX_SAFE_INTEGER) Consumer._refCount = 1;
-
-    this._name = `${options?.name ?? "consumer"}_${Consumer._refCount}`;
     this._handler = handler;
     this._options = options ?? {};
     this._status = "active";
@@ -64,10 +55,10 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   async [Symbol.asyncDispose]() {
     await new Promise<void>((resolve) => {
       const terminate = this._options.terminate;
-      this.setOption("terminate", (c, r) => {
+      this._options.terminate = (c, r) => {
         resolve();
         terminate?.(c, r);
-      });
+      };
       this.terminate("complete");
     });
   }
@@ -75,35 +66,13 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   [Symbol.dispose]() {
     this.terminate("abort");
   }
-  get name(): string {
-    return this._name;
-  }
-  get handler(): Consumer.Handler<VALUE> {
-    return this._handler;
-  }
-  set handler(handler: Consumer.Handler<VALUE>) {
-    this._handler = handler;
-  }
 
-  getOption<NAME extends keyof Consumer.Options<VALUE>>(
-    name: NAME,
-  ): Consumer.Options<VALUE>[NAME] {
-    return this._options[name];
-  }
-  setOption<
-    NAME extends keyof Omit<Consumer.Options<VALUE>, "queueFactory" | "init">,
-  >(
-    name: NAME,
-    value: Omit<Consumer.Options<VALUE>, "queueFactory" | "init">[NAME],
-  ) {
-    this._options[name] = value;
-  }
   get status(): Status {
     return this._status;
   }
   /** The queue fallback when consumer is slower */
-  get queue(): Queue<VALUE> | undefined {
-    return this._queue;
+  get queueSize(): number {
+    return this._queue?.size ?? 0;
   }
   /** This is the backbone of this library
    * Pushing a value to a consumer with positive credit will trigger it's handler immediately.
@@ -223,7 +192,6 @@ export namespace Consumer {
   export type AnyConsumer = Consumer<any>;
 
   /** The function called with each delivered value. */
-
   export type Handler<VALUE> = (
     consumer: Consumer<VALUE>,
     value: VALUE,

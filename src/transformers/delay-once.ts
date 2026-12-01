@@ -28,7 +28,7 @@ export class DelayOnce<
     let ms = this.ms;
     return this.$input.consume((c, v) => {
       setTimeout(() => {
-        c.handler = handler;
+        c["_handler"] = handler;
         handler(c, v);
       }, ms);
     }, options);

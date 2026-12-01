@@ -23,7 +23,7 @@ export class Passive<
     options?: Consumer.Options<VALUE>,
   ): Consumer<VALUE> {
     const input$ = this.$input.consume(handler, options);
-    input$.setOption("next", options?.next);
+    input$["_options"]["next"] = options?.next;
     return input$;
   }
 }

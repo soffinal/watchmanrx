@@ -39,7 +39,7 @@ export class SkipUntil<
         if (skip) {
           c.next();
         } else {
-          c.handler = handler;
+          c["_handler"] = handler;
           handler(c, v);
         }
       },
