@@ -26,8 +26,8 @@ export class Distinct<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { terminate, ...rest } = options ?? {};
     const { keySelector } = this;
     const valuesOrKeys = new Set<VALUE | KEY>();

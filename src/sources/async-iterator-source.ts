@@ -17,8 +17,8 @@ export class AsyncIteratorSource<VALUE> extends Source<VALUE> {
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
     const iter =

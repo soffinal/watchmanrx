@@ -26,8 +26,8 @@ export class Map<
   }
   override consume(
     handler: Consumer.Handler<MAPPED>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<MAPPED>,
+  ): Consumer<MAPPED> {
     let index = 0;
 
     return this.$input.consume(

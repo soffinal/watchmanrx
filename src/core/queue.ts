@@ -6,7 +6,7 @@ import { Empty } from "./types";
  *
  * @template VALUE The type of values stored.
  */
-export interface Queue<VALUE = any> extends Iterable<VALUE>, Disposable {
+export interface Queue<VALUE> extends Iterable<VALUE>, Disposable {
   enqueue(value: VALUE): void;
   dequeue(): VALUE | Empty;
   values(): Queue.Iterator<VALUE>;

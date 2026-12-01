@@ -22,8 +22,8 @@ export class TakeUntil<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const { terminate, ...rest } = options ?? {};
 
     const output$ = this.$input.consume(handler, {

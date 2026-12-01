@@ -22,8 +22,8 @@ export class Take<
 
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     let count = this.n;
     return this.$input.consume((consumer, value) => {
       if (count--) {

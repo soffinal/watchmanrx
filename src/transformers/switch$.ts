@@ -30,11 +30,11 @@ export class Switch$<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { init, next, terminate, ...rest } = options ?? {};
     const { $input } = this;
-    let current$: Consumer | null = null;
+    let current$: Consumer<VALUE> | null = null;
 
     const output$ = new Consumer(handler, {
       ...rest,

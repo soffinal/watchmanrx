@@ -19,7 +19,7 @@ export class GCTokenSource extends Source<void> {
   }
   consume(
     handler: Consumer.Handler<void>,
-    options?: Consumer.Options | undefined,
+    options?: Consumer.Options<void> | undefined,
   ): Consumer<void> {
     const { init, ...rest } = options ?? {};
     return new Consumer(handler, {

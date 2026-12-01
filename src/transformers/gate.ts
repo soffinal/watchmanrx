@@ -23,13 +23,13 @@ export class Gate<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { next, terminate, ...rest } = options ?? {};
 
-    let input$: Consumer | undefined;
+    let input$: Consumer<VALUE> | undefined;
 
-    const output$ = new Consumer(handler, {
+    const output$ = new Consumer<VALUE>(handler, {
       ...rest,
       next(c) {
         input$?.next();

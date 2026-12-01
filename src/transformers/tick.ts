@@ -23,8 +23,8 @@ export class Tick<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     let ms = this.ms;
     return ms <= 0
       ? this.$input.consume((c, v) => {

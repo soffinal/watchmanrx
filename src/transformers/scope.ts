@@ -25,8 +25,8 @@ export class Scope<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     const { terminate, ...rest } = options ?? {};
 
     const output$ = this.$input.consume(handler, {

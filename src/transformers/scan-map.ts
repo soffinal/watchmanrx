@@ -21,8 +21,8 @@ export class ScanMap<
   }
   override consume(
     handler: Consumer.Handler<Map<VALUE[0], VALUE[1]>>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<Map<VALUE[0], VALUE[1]>> | undefined,
+  ): Consumer<Map<VALUE[0], VALUE[1]>> {
     const { terminate, ...rest } = options ?? {};
     let map = new Map<VALUE[0], VALUE[1]>();
 

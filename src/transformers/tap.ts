@@ -21,8 +21,8 @@ export class Tap<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     let index = 0;
     return this.$input.consume(
       (consumer, value) => (this.fn(value, index++), handler(consumer, value)),

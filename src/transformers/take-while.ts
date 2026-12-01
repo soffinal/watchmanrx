@@ -22,8 +22,8 @@ export class TakeWhile<
 
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     return this.$input.consume((consumer, value) => {
       if (this.predicate(value)) {
         handler(consumer, value);

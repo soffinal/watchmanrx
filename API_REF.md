@@ -11,14 +11,14 @@ interface Consumable<VALUE> {
   readonly name: string;
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer;
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE>;
 }
 ```
 
 ---
 
-### `Consumer` — class
+### `Consumer<VALUE>` — class
 
 The fundamental unit of consumption. Controls throughput via a credit system.
 Implements `Disposable` and `AsyncDisposable`
@@ -26,10 +26,10 @@ Implements `Disposable` and `AsyncDisposable`
 **Constructor**
 
 ```ts
-new Consumer(handler: Consumer.Handler<VALUE>, options?: Consumer.Options)
+new Consumer<VALUE>(handler: Consumer.Handler<VALUE>, options?: Consumer.Options<VALUE>)
 ```
 
-**`Consumer.Options`**
+**`Consumer.Options<VALUE>`**
 
 | Option            | Type                              | Description                         |
 | ----------------- | --------------------------------- | ----------------------------------- |
@@ -49,7 +49,7 @@ new Consumer(handler: Consumer.Handler<VALUE>, options?: Consumer.Options)
 | ---------------- | --------------------------- | ---------------------------------------------- |
 | `name`           | `string`                    | Consumer name for tracing                      |
 | `handler`        | `Consumer.Handler<VALUE>`   | Current handler (replaceable)                  |
-| `options`        | `Consumer.Options`          | Current options                                |
+| `options`        | `Consumer.Options<VALUE>`   | Current options                                |
 | `status`         | `Consumer.Status`           | `"active" \| "drain" \| "complete" \| "abort"` |
 | `credit`         | `number`                    | Available credits                              |
 | `queue`          | `Queue<VALUE> \| undefined` | Internal buffer                                |
@@ -93,9 +93,9 @@ Abstract base for all sources, streams, and transformers. Implements `Consumable
 
 **Implements `Consumable<VALUE>`**
 
-| Method    | Signature                              | Description                                  |
-| --------- | -------------------------------------- | -------------------------------------------- |
-| `consume` | `consume(handler, options?): Consumer` | Abstract — must be implemented by subclasses |
+| Method    | Signature                                     | Description                                  |
+| --------- | --------------------------------------------- | -------------------------------------------- |
+| `consume` | `consume(handler, options?): Consumer<VALUE>` | Abstract — must be implemented by subclasses |
 
 **Properties**
 
@@ -133,21 +133,21 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 **`Stream.Options<VALUE>`**
 
-| Option                | Type                                                                          | Description                                            |
-| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `name`                | `string`                                                                      | Name override                                          |
-| `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                    | Custom ConsumerSet                                     |
-| `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options) => Consumer`   | Custom Consumer fabric                                 |
-| `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)` | Setup; return cleanup fn                               |
-| `push`                | `(stream: Stream<VALUE>, value: VALUE) => void`                               | Called on every push                                   |
-| `fastestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | Faster consumer that call request data                 |
-| `slowestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | Slowest or last consumer that request data             |
-| `consumerJoin`        | `(stream: Stream<VALUE>, consumer: Consumer) => void`                         | When consumer is created                               |
-| `consumerLeft`        | `(stream: Stream<VALUE>, consumer: Consumer) => void`                         | When consumer terminate                                |
-| `firstConsumerJoin`   | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | When the first consumer is created                     |
-| `lastConsumerJoin`    | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | When the last consumer is terminated                   |
-| `drain`               | `(stream: Stream<VALUE>) => void`                                             | When Stream enter drain mode via terminate("complete") |
-| `terminate`           | `(stream: Stream<VALUE>, reason: TerminateReason) => void`                    | When Stream terminate                                  |
+| Option                | Type                                                                                      | Description                                            |
+| --------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `name`                | `string`                                                                                  | Name override                                          |
+| `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                                | Custom ConsumerSet                                     |
+| `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options<VALUE>) => Consumer<VALUE>` | Custom Consumer fabric                                 |
+| `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)`             | Setup; return cleanup fn                               |
+| `push`                | `(stream: Stream<VALUE>, value: VALUE) => void`                                           | Called on every push                                   |
+| `fastestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | Faster consumer that call request data                 |
+| `slowestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | Slowest or last consumer that request data             |
+| `consumerJoin`        | `(stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void`                              | When consumer is created                               |
+| `consumerLeft`        | `(stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void`                              | When consumer terminate                                |
+| `firstConsumerJoin`   | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | When the first consumer is created                     |
+| `lastConsumerJoin`    | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | When the last consumer is terminated                   |
+| `drain`               | `(stream: Stream<VALUE>) => void`                                                         | When Stream enter drain mode via terminate("complete") |
+| `terminate`           | `(stream: Stream<VALUE>, reason: TerminateReason) => void`                                | When Stream terminate                                  |
 
 **Properties**
 

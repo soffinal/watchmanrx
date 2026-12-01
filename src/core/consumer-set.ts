@@ -7,10 +7,10 @@ import { TerminateReason } from "./types";
  *
  * @template VALUE The type of values pushed to consumers.
  */
-export interface ConsumerSet<VALUE> extends Iterable<Consumer> {
+export interface ConsumerSet<VALUE> extends Iterable<Consumer<VALUE>> {
   readonly size: number;
   push(value: VALUE): void;
-  add(consumer: Consumer): void;
-  delete(consumer: Consumer): boolean;
+  add(consumer: Consumer<VALUE>): void;
+  delete(consumer: Consumer<VALUE>): boolean;
   terminate(reason: TerminateReason): void;
 }

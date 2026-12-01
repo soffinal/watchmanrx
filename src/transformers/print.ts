@@ -22,8 +22,8 @@ export class Print<
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     return this.$input.consume(
       (c, v) => (
         this.label ? console.log(this.label, v) : console.log(v),

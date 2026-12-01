@@ -24,21 +24,24 @@ import { Queue } from "./queue";
  * consumer.push(1);
  * consumer.push(2);
  */
-export class Consumer implements Disposable, AsyncDisposable {
+export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   /** The current handler function. Replaced with a no-op after termination. */
-  private _handler: Consumer.Handler;
+  private _handler: Consumer.Handler<VALUE>;
   /** Consumer options including queue factory, lifecycle hooks, and credit callbacks. */
-  private _options: Consumer.Options;
+  private _options: Consumer.Options<VALUE>;
   /** Current lifecycle status of this consumer. */
   private _status: Status;
   /** Internal queue for values received without available credit. */
-  private _queue?: Queue;
+  private _queue?: Queue<VALUE>;
   /** Number of available credits (pending `next()` calls). */
   private _credit: number;
   /** Optional cleanup function returned by the `init` option. */
   private _initCleanup?: Consumer.InitCleanup;
 
-  constructor(handler: Consumer.Handler, options?: Consumer.Options) {
+  constructor(
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options<VALUE>,
+  ) {
     this._handler = handler;
     this._options = options ?? {};
     this._status = "active";
@@ -85,7 +88,7 @@ export class Consumer implements Disposable, AsyncDisposable {
    *
    * @param value The value to deliver.
    */
-  push(...values: any[]): this {
+  push(...values: VALUE[]): this {
     if (!values.length) values.push(undefined as never);
 
     for (let i = 0; i < values.length; i++) {
@@ -174,8 +177,13 @@ export class Consumer implements Disposable, AsyncDisposable {
 }
 
 export namespace Consumer {
+  export type AnyConsumer = Consumer<any>;
+
   /** The function called with each delivered value. */
-  export type Handler<VALUE = any> = (consumer: Consumer, value: VALUE) => void;
+  export type Handler<VALUE> = (
+    consumer: Consumer<VALUE>,
+    value: VALUE,
+  ) => void;
   /** Cleanup function returned by the `init` option, called on termination. */
   export type InitCleanup = (reason: TerminateReason) => void;
 
@@ -183,12 +191,12 @@ export namespace Consumer {
    * Options for customising consumer behaviour.
    * All fields are optional lifecycle hooks.
    */
-  export interface Options {
+  export interface Options<VALUE> {
     name?: string;
-    queueFactory?: () => Queue;
-    init?: (consumer: Consumer) => undefined | InitCleanup;
-    next?: (consumer: Consumer) => void;
-    drain?: (consumer: Consumer) => void;
-    terminate?: (consumer: Consumer, reason: TerminateReason) => void;
+    queueFactory?: () => Queue<VALUE>;
+    init?: (consumer: Consumer<VALUE>) => undefined | InitCleanup;
+    next?: (consumer: Consumer<VALUE>) => void;
+    drain?: (consumer: Consumer<VALUE>) => void;
+    terminate?: (consumer: Consumer<VALUE>, reason: TerminateReason) => void;
   }
 }

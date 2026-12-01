@@ -72,8 +72,8 @@ export abstract class Source<VALUE>
   constructor() {}
   abstract consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer;
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE>;
   /**
    * Composes this source with a transformer function.
    * The transformer receives this source and returns a new output (usually another `Source`).
@@ -103,8 +103,8 @@ class SourceProxy<VALUE> extends Source<VALUE> {
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     return this.$consumable.consume(handler, options);
   }
 }

@@ -14,7 +14,7 @@ import { TerminateReason } from "./types";
  * @template VALUE The type of values broadcast to consumers.
  */
 export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
-  private _consumers?: Set<Consumer> | Consumer;
+  private _consumers?: Set<Consumer<VALUE>> | Consumer<VALUE>;
 
   *[Symbol.iterator]() {
     if (this._consumers instanceof Set) {
@@ -52,7 +52,7 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
   }
   push(value: VALUE) {}
 
-  add(consumer: Consumer): void {
+  add(consumer: Consumer<VALUE>): void {
     if (!this._consumers) {
       this._consumers = consumer;
     } else if (this._consumers instanceof Consumer) {
@@ -62,7 +62,7 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
     }
     this._optimizePush();
   }
-  delete(consumer: Consumer): boolean {
+  delete(consumer: Consumer<VALUE>): boolean {
     const sizeBefore = this.size;
     if (!this._consumers) {
       return false;

@@ -21,8 +21,8 @@ export class SkipWhile<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     return this.$input.consume((c, v) => {
       if (this.predicate(v)) {
         c.next();

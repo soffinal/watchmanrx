@@ -23,8 +23,8 @@ export class Range<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options | undefined,
-  ): Consumer {
+    options?: Consumer.Options<VALUE> | undefined,
+  ): Consumer<VALUE> {
     let index = 0;
 
     return this.$input.consume((c, v) => {

@@ -20,8 +20,8 @@ export class Passive<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options,
-  ): Consumer {
+    options?: Consumer.Options<VALUE>,
+  ): Consumer<VALUE> {
     const input$ = this.$input.consume(handler, options);
     input$["_options"]["next"] = options?.next;
     return input$;
