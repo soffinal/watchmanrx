@@ -19,7 +19,7 @@ export class Latest<
   INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
-  private queue?: DefaultSizedQueue<VALUE>;
+  private _queue?: DefaultSizedQueue<VALUE>;
   constructor(
     readonly $input: INPUT,
     n: number,
@@ -29,13 +29,13 @@ export class Latest<
     $input
       .consume(
         (c, v) => {
-          (this.queue ??= new DefaultSizedQueue(n)).enqueue(v);
+          (this._queue ??= new DefaultSizedQueue(n)).enqueue(v);
           c.next();
         },
         {
           terminate: () => {
-            this.queue?.clear();
-            this.queue = undefined;
+            this._queue?.clear();
+            this._queue = undefined;
           },
         },
       )
@@ -57,7 +57,7 @@ export class Latest<
         input$.terminate(r);
         terminate?.(c, r);
       },
-    }).pushBatch([...(this.queue ?? [])]);
+    }).push(...(this._queue ?? []));
 
     const input$ = this.$input.consume((_, v) => output$.push(v), {
       terminate(_, r) {

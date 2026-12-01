@@ -57,13 +57,11 @@ new Consumer<VALUE>(handler: Consumer.Handler<VALUE>, options?: Consumer.Options
 
 **Methods**
 
-| Method                | Description                                                       |
-| --------------------- | ----------------------------------------------------------------- |
-| `push(value)`         | Deliver a value; processed immediately if credit > 0, else queued |
-| `pushMany(...values)` | Push inline values                                                |
-| `pushBatch(values[])` | Push an array of values                                           |
-| `next()`              | Grant one credit                                                  |
-| `terminate(reason)`   | `"abort"` clears queue immediately; `"complete"` drains first     |
+| Method              | Description                                                       |
+| ------------------- | ----------------------------------------------------------------- |
+| `push(value)`       | Deliver a value; processed immediately if credit > 0, else queued |
+| `next()`            | Grant one credit                                                  |
+| `terminate(reason)` | `"abort"` clears queue immediately; `"complete"` drains first     |
 
 **Event Sources**
 
@@ -177,9 +175,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 | Method                       | Description                |
 | ---------------------------- | -------------------------- |
-| `push(value)`                | Broadcast to all consumers |
-| `pushMany(...values)`        | Push inline values         |
-| `pushBatch(values[])`        | Push an array of values    |
+| `push(...values)`            | Broadcast to all consumers |
 | `consume(handler, options?)` | Create a new consumer      |
 | `terminate(reason)`          | `"abort"` or `"complete"`  |
 

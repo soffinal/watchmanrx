@@ -77,7 +77,7 @@ describe("Consumer", () => {
       consumer.push(2);
       consumer.terminate("abort");
       expect(consumer.status).toBe("abort");
-      expect(consumer.queue).toEqual(undefined);
+      expect(consumer["_queue"]).toEqual(undefined);
     });
 
     it("complete drains queue before terminating", () => {
@@ -152,18 +152,6 @@ describe("Consumer", () => {
       consumer.push(1);
       consumer.terminate("complete");
       expect(onDrain).toHaveBeenCalled();
-    });
-  });
-
-  describe("pushBatch / pushMany", () => {
-    it("pushBatch delivers all values in order", () => {
-      const results = collect<number>((c) => c.pushBatch([1, 2, 3]));
-      expect(results).toEqual([1, 2, 3]);
-    });
-
-    it("pushMany delivers all values in order", () => {
-      const results = collect<number>((c) => c.pushMany(4, 5, 6));
-      expect(results).toEqual([4, 5, 6]);
     });
   });
 

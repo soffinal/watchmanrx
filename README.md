@@ -182,7 +182,7 @@ const stream = new Stream<number>();
 stream.pipe(listen((v) => console.log("A:", v)));
 stream.pipe(listen((v) => console.log("B:", v)));
 
-stream.pushMany(1, 2, 3);
+stream.push(1, 2, 3);
 stream.terminate("complete");
 
 // A cold and/or Hot stream (push and/or pull based).

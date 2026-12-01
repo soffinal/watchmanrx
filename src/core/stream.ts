@@ -21,7 +21,7 @@ import { Consumable } from "./consumable";
  * @example
  * const stream = new Stream<number>();
  * stream.consume((consumer, value) => { console.log(value); consumer.next(); }).next();
- * stream.pushMany(1,2,3);
+ * stream.push(1,2,3);
  * stream.terminate("complete");
  */
 export class Stream<VALUE = any>
@@ -159,31 +159,18 @@ export class Stream<VALUE = any>
    *
    * @param value
    */
-  push(value: VALUE): this {
-    this._pulling = false;
-    this._options.push?.(this, value);
-    this._events.$push?.push(value);
-    this._consumerSet.push(value);
-    return this;
-  }
-  /**This is for inline values to push
-   *
-   * @param values
-   */
-  pushMany(...values: VALUE[]): this {
-    return this.pushBatch(values);
-  }
-  /**This is for pushing a big set of values
-   *
-   * @param values
-   */
-  pushBatch(values: VALUE[]): this {
+  push(...values: VALUE[]): this {
+    if (!values.length) values.push(undefined as never);
+
     for (let i = 0; i < values.length; i++) {
-      this.push(values[i]);
+      const value = values[i];
+      this._pulling = false;
+      this._options.push?.(this, value);
+      this._events.$push?.push(value);
+      this._consumerSet.push(value);
     }
     return this;
   }
-
   /**
    * create a new consumer for this stream.
    * Fires `firstConsumerJoin` and `consumerJoin` lifecycle hooks.

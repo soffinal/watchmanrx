@@ -66,7 +66,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   [Symbol.dispose]() {
     this.terminate("abort");
   }
-
   get status(): Status {
     return this._status;
   }
@@ -89,33 +88,22 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
    *
    * @param value The value to deliver.
    */
-  push(value: VALUE): this {
-    if (this._credit > 0 && !this._queue?.size) {
-      this._handler(this, value);
-      this._credit--;
-    } else {
-      (this._queue ??=
-        this._options.queueFactory?.() ?? new DefaultQueue()).enqueue(value);
-    }
-    return this;
-  }
-  /**This is for inline values to push
-   *
-   * @param values
-   */
-  pushMany(...values: VALUE[]): this {
-    return this.pushBatch(values);
-  }
-  /**This is for pushing a big set of values
-   *
-   * @param values
-   */
-  pushBatch(values: VALUE[]): this {
+  push(...values: VALUE[]): this {
+    if (!values.length) values.push(undefined as never);
+
     for (let i = 0; i < values.length; i++) {
-      this.push(values[i]);
+      const value = values[i];
+      if (this._credit > 0 && !this._queue?.size) {
+        this._handler(this, value);
+        this._credit--;
+      } else {
+        (this._queue ??=
+          this._options.queueFactory?.() ?? new DefaultQueue()).enqueue(value);
+      }
     }
     return this;
   }
+
   /**
    * Grants one credit, allowing the next queued value (or the next upstream pull)
    * to be processed. Must be called from within the handler to continue the stream.
