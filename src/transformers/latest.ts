@@ -43,8 +43,8 @@ export class Latest<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {

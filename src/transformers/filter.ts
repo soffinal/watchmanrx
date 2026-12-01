@@ -47,8 +47,8 @@ export class Filter<
   }
   consume(
     handler: Consumer.Handler<FILTERED>,
-    options?: Consumer.Options<FILTERED>,
-  ): Consumer<FILTERED> {
+    options?: Consumer.Options,
+  ): Consumer {
     let filteredIndex = 0;
     let complementIndex = 0;
 

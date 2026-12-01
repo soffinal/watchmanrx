@@ -26,8 +26,8 @@ export class ScopeStrict<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     let count = this.others.length;
 

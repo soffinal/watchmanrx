@@ -27,13 +27,13 @@ export class CombineSource<
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
 
-    const output$ = new Consumer<VALUE>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(r) {
         consumers.forEach((entry) => {

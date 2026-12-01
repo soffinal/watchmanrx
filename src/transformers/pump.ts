@@ -27,8 +27,8 @@ export class Pump<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     return this.$stream.consume(handler, options);
   }
 }

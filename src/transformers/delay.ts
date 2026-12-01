@@ -22,8 +22,8 @@ export class Delay<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     return this.ms <= 0
       ? this.$input.consume(
           (consumer, value) => queueMicrotask(() => handler(consumer, value)),

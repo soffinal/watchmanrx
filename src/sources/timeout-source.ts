@@ -22,8 +22,8 @@ export class TimeoutSource<
 
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, ...rest } = options ?? {};
     const { ms, value } = this;
 

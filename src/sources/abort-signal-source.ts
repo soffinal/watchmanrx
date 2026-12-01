@@ -17,7 +17,7 @@ export class AbortSignalSource extends Source<void> {
   }
   consume(
     handler: Consumer.Handler<void>,
-    options?: Consumer.Options<void>,
+    options?: Consumer.Options,
   ): Consumer<void> {
     const { init, terminate, ...rest } = options ?? {};
 
