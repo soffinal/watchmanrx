@@ -190,47 +190,12 @@ export class Stream<VALUE = any>
     const consumerOptions: Consumer.Options<VALUE> = {
       ...rest,
       next: (consumer) => {
-        if (!this._pulling) {
-          this._pulling = true;
-          this._options.fastestConsumerNext?.(this, consumer);
-          this._events.$fastestConsumerNext?.push(consumer);
-        }
-
-        this._requests--;
-
-        if (this._requests <= 0) {
-          this._requests = this._consumerSet.size;
-          this._lastRequestConsumer = undefined;
-          this._options.slowestConsumerNext?.(this, consumer);
-          this._events.$slowestConsumerNext?.push(consumer);
-        } else {
-          this._lastRequestConsumer = consumer;
-        }
-
+        this._consumerNext(consumer);
         next?.(consumer);
       },
 
       terminate: (consumer, reason) => {
-        if (this._consumerSet.delete(consumer)) {
-          this._requests--;
-          if (this._requests <= 0 && this._lastRequestConsumer) {
-            this._requests = this._consumerSet.size;
-            const lastRequestConsumer = this._lastRequestConsumer;
-            this._lastRequestConsumer = undefined;
-            this._options.slowestConsumerNext?.(this, lastRequestConsumer);
-            this._events.$slowestConsumerNext?.push(lastRequestConsumer);
-          }
-
-          this._options.consumerLeft?.(this, consumer);
-          this._events.$consumerLeft?.push(consumer);
-
-          if (!this._consumerSet.size) {
-            this._options.lastConsumerLeft?.(this, consumer);
-            this._events.$lastConsumerLeft?.push(consumer);
-            if (this._status === "drain") this.terminate("complete");
-          }
-        }
-
+        this._consumerTerminate(consumer);
         terminate?.(consumer, reason);
       },
     };
@@ -250,6 +215,45 @@ export class Stream<VALUE = any>
     this._events.$consumerJoin?.push(consumer);
 
     return consumer;
+  }
+  private _consumerNext(consumer: Consumer<VALUE>) {
+    if (!this._pulling) {
+      this._pulling = true;
+      this._options.fastestConsumerNext?.(this, consumer);
+      this._events.$fastestConsumerNext?.push(consumer);
+    }
+
+    this._requests--;
+
+    if (this._requests <= 0) {
+      this._requests = this._consumerSet.size;
+      this._lastRequestConsumer = undefined;
+      this._options.slowestConsumerNext?.(this, consumer);
+      this._events.$slowestConsumerNext?.push(consumer);
+    } else {
+      this._lastRequestConsumer = consumer;
+    }
+  }
+  private _consumerTerminate(consumer: Consumer<VALUE>) {
+    if (this._consumerSet.delete(consumer)) {
+      this._requests--;
+      if (this._requests <= 0 && this._lastRequestConsumer) {
+        this._requests = this._consumerSet.size;
+        const lastRequestConsumer = this._lastRequestConsumer;
+        this._lastRequestConsumer = undefined;
+        this._options.slowestConsumerNext?.(this, lastRequestConsumer);
+        this._events.$slowestConsumerNext?.push(lastRequestConsumer);
+      }
+
+      this._options.consumerLeft?.(this, consumer);
+      this._events.$consumerLeft?.push(consumer);
+
+      if (!this._consumerSet.size) {
+        this._options.lastConsumerLeft?.(this, consumer);
+        this._events.$lastConsumerLeft?.push(consumer);
+        if (this._status === "drain") this.terminate("complete");
+      }
+    }
   }
   /**
    * Terminates the stream.
