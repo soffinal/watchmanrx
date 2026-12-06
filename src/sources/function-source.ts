@@ -16,8 +16,8 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, ...rest } = options ?? {};
     const { fn } = this;
 
@@ -29,7 +29,7 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
       {
         ...rest,
         next(c) {
-          c.push(fn());
+          c["_push"](fn());
           next?.(c);
         },
       },

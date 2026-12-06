@@ -2,9 +2,10 @@ import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { DefaultConsumerSet } from "./default-consumer-set";
 import { Consumer } from "./consumer";
+import { Stream } from "./stream";
 
 function makeConsumer(results: number[]) {
-  const c = new Consumer<number>((self, v) => {
+  const c = new Stream<number>().consume((self, v) => {
     results.push(v);
     self.next();
   });

@@ -19,8 +19,8 @@ export class Min<INPUT extends Consumable<number>> extends Source<number> {
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number>,
-  ): Consumer<number> {
+    options?: Consumer.Options,
+  ): Consumer {
     let min = null as number | null;
 
     return this.$input.consume((c, v) => {

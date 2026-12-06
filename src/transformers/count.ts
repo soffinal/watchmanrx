@@ -18,8 +18,8 @@ export class Count<INPUT extends Consumable> extends Source<number> {
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number> | undefined,
-  ): Consumer<number> {
+    options?: Consumer.Options,
+  ): Consumer {
     let count = 0;
 
     return this.$input.consume((c, v) => {

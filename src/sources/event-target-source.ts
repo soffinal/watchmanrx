@@ -28,16 +28,8 @@ export class EventTargetSource<
         ? HTMLElementEventMap[EVENT_TYPE]
         : Event
     >,
-    options?: Consumer.Options<
-      EVENT_TYPE extends keyof HTMLElementEventMap
-        ? HTMLElementEventMap[EVENT_TYPE]
-        : Event
-    >,
-  ): Consumer<
-    EVENT_TYPE extends keyof HTMLElementEventMap
-      ? HTMLElementEventMap[EVENT_TYPE]
-      : Event
-  > {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, terminate, ...rest } = options ?? {};
 
     let abortController = new AbortController();
@@ -45,9 +37,13 @@ export class EventTargetSource<
     return new Consumer(handler, {
       ...rest,
       init: (c) => {
-        this.target.addEventListener(this.eventType, (e: any) => c.push(e), {
-          signal: abortController.signal,
-        });
+        this.target.addEventListener(
+          this.eventType,
+          (e: any) => c["_push"](e),
+          {
+            signal: abortController.signal,
+          },
+        );
         return init?.(c);
       },
       terminate(c, r) {

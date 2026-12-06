@@ -2,46 +2,47 @@ import type { Status, TerminateReason } from "./types";
 import { EMPTY, EMPTY_FUNCTION, EMPTY_THIS_FUNCTION } from "./consts";
 import { DefaultQueue } from "./default-queue";
 import { Queue } from "./queue";
+import type { Stream } from "./stream";
 
 /**
  * The fundamental unit of consumption in the stream engine.
  *
- * A `Consumer` receives values one at a time and controls its own throughput
+ * A `Consumer` receives values one at a time from its {@link Stream} host and controls its own throughput
  * via an explicit **credit system**. It only processes a value when it has
  * available credit (granted by calling {@link next}).
  *
  * Values pushed without available credit are queued and drained in order
  * as credit is granted.
  *
+ * Note: Consumer can only created from a {@link Stream}.
+ *
  * @template VALUE The type of values this consumer handles.
  *
  * @example
- * const consumer = new Consumer<number>((self, value) => {
+ * const stream = new Stream<number>()
+ * const consumer = stream.consume((consumer, value) => {
  *   console.log(value);
- *   self.next(); // grant credit for the next value
+ *   consumer.next(); // grant credit for the next value
  * });
  * consumer.next(); // grant initial credit
- * consumer.push(1);
- * consumer.push(2);
+ * stream.push(1);
+ * stream.push(2);
  */
-export class Consumer<VALUE> implements Disposable, AsyncDisposable {
+export class Consumer implements Disposable, AsyncDisposable {
   /** The current handler function. Replaced with a no-op after termination. */
-  private _handler: Consumer.Handler<VALUE>;
+  private _handler: Consumer.Handler;
   /** Consumer options including queue factory, lifecycle hooks, and credit callbacks. */
-  private _options: Consumer.Options<VALUE>;
+  private _options: Consumer.Options;
   /** Current lifecycle status of this consumer. */
   private _status: Status;
   /** Internal queue for values received without available credit. */
-  private _queue?: Queue<VALUE>;
+  private _queue?: Queue;
   /** Number of available credits (pending `next()` calls). */
   private _credit: number;
   /** Optional cleanup function returned by the `init` option. */
   private _initCleanup?: Consumer.InitCleanup;
 
-  constructor(
-    handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ) {
+  constructor(handler: Consumer.Handler, options?: Consumer.Options) {
     this._handler = handler;
     this._options = options ?? {};
     this._status = "active";
@@ -80,7 +81,6 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
   get credit(): number {
     return this._credit;
   }
-
   /**
    * Delivers a value to this consumer.
    * If credit is available and the queue is empty, the handler is called immediately.
@@ -88,19 +88,15 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
    *
    * @param value The value to deliver.
    */
-  push(...values: VALUE[]): this {
-    if (!values.length) values.push(undefined as never);
-
-    for (let i = 0; i < values.length; i++) {
-      const value = values[i];
-      if (this._credit > 0 && !this._queue?.size) {
-        this._handler(this, value);
-        this._credit--;
-      } else {
-        (this._queue ??=
-          this._options.queueFactory?.() ?? new DefaultQueue()).enqueue(value);
-      }
+  private _push(value: any): this {
+    if (this._credit > 0 && !this._queue?.size) {
+      this._handler(this, value);
+      this._credit--;
+    } else {
+      (this._queue ??=
+        this._options.queueFactory?.() ?? new DefaultQueue()).enqueue(value);
     }
+
     return this;
   }
 
@@ -148,7 +144,7 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
    * @param reason The termination reason.
    */
   terminate(reason: TerminateReason): this {
-    this.push = EMPTY_THIS_FUNCTION;
+    this._push = EMPTY_THIS_FUNCTION;
     if (reason === "abort") {
       this.next = this.terminate = EMPTY_THIS_FUNCTION;
       this._status = "abort";
@@ -177,13 +173,8 @@ export class Consumer<VALUE> implements Disposable, AsyncDisposable {
 }
 
 export namespace Consumer {
-  export type AnyConsumer = Consumer<any>;
-
   /** The function called with each delivered value. */
-  export type Handler<VALUE> = (
-    consumer: Consumer<VALUE>,
-    value: VALUE,
-  ) => void;
+  export type Handler<VALUE = any> = (consumer: Consumer, value: VALUE) => void;
   /** Cleanup function returned by the `init` option, called on termination. */
   export type InitCleanup = (reason: TerminateReason) => void;
 
@@ -191,12 +182,11 @@ export namespace Consumer {
    * Options for customising consumer behaviour.
    * All fields are optional lifecycle hooks.
    */
-  export interface Options<VALUE> {
-    name?: string;
-    queueFactory?: () => Queue<VALUE>;
-    init?: (consumer: Consumer<VALUE>) => undefined | InitCleanup;
-    next?: (consumer: Consumer<VALUE>) => void;
-    drain?: (consumer: Consumer<VALUE>) => void;
-    terminate?: (consumer: Consumer<VALUE>, reason: TerminateReason) => void;
+  export interface Options {
+    queueFactory?: () => Queue;
+    init?: (consumer: Consumer) => undefined | InitCleanup;
+    next?: (consumer: Consumer) => void;
+    drain?: (consumer: Consumer) => void;
+    terminate?: (consumer: Consumer, reason: TerminateReason) => void;
   }
 }

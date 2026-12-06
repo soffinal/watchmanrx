@@ -24,8 +24,8 @@ export class MergeSource<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -54,7 +54,7 @@ export class MergeSource<
         consumer: $input.consume(
           (_, v) => {
             entry.pending = false;
-            output$.push(v);
+            output$["_push"](v);
           },
           {
             terminate(_, r) {

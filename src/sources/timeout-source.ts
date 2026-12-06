@@ -22,8 +22,8 @@ export class TimeoutSource<
 
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, ...rest } = options ?? {};
     const { ms, value } = this;
 
@@ -32,7 +32,7 @@ export class TimeoutSource<
 
       init: (consumer) => {
         const timer = setTimeout(() => {
-          consumer.push(value as VALUE);
+          consumer["_push"](value as VALUE);
           consumer.terminate("complete");
         }, ms);
 

@@ -18,8 +18,8 @@ export class Terminate<
 
   override consume(
     handler: Consumer.Handler<TerminateReason>,
-    options?: Consumer.Options<TerminateReason> | undefined,
-  ): Consumer<TerminateReason> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     return this.$input.consume((c) => c.next(), {

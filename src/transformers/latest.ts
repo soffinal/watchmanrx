@@ -43,8 +43,8 @@ export class Latest<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -57,9 +57,13 @@ export class Latest<
         input$.terminate(r);
         terminate?.(c, r);
       },
-    }).push(...(this._queue ?? []));
+    });
 
-    const input$ = this.$input.consume((_, v) => output$.push(v), {
+    for (const value of this._queue ?? []) {
+      output$["_push"](value);
+    }
+
+    const input$ = this.$input.consume((_, v) => output$["_push"](v), {
       terminate(_, r) {
         output$.terminate(r);
       },

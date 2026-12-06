@@ -21,8 +21,8 @@ export class ScanSet<
   }
   override consume(
     handler: Consumer.Handler<Set<VALUE>>,
-    options?: Consumer.Options<Set<VALUE>> | undefined,
-  ): Consumer<Set<VALUE>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     let set = new Set<VALUE>();
 

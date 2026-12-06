@@ -99,7 +99,7 @@ describe("Stream", () => {
 
     it("$fastestConsumerNext yields when the fastest consumer pull", () => {
       const stream = new Stream<number>();
-      const pullers: Consumer<any>[] = [];
+      const pullers: Consumer[] = [];
       stream.$fastestConsumerNext
         .consume((self, c) => {
           pullers.push(c);
@@ -113,7 +113,7 @@ describe("Stream", () => {
       expect(pullers).toEqual([c1, c1, c1]);
     });
     it("$slowestConsumerNext yields until the slowest consumer pull", async () => {
-      const pullers: Consumer<any>[] = [];
+      const pullers: Consumer[] = [];
       let count = 2;
       const stream = new Stream<number>({
         slowestConsumerNext(stream, consumer) {
@@ -123,11 +123,9 @@ describe("Stream", () => {
         },
       });
 
-      const c1 = stream.consume((self, v) => setTimeout(() => self.next()), {
-        name: "slow",
-      });
+      const c1 = stream.consume((self, v) => setTimeout(() => self.next()));
 
-      const c2 = stream.consume((self, v) => self.next(), { name: "fast" });
+      const c2 = stream.consume((self, v) => self.next());
 
       setTimeout(() => c1.next());
 

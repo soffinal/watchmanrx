@@ -17,8 +17,8 @@ export class AbortSignalSource extends Source<void> {
   }
   consume(
     handler: Consumer.Handler<void>,
-    options?: Consumer.Options<void>,
-  ): Consumer<void> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, terminate, ...rest } = options ?? {};
 
     let abortController = new AbortController();
@@ -27,13 +27,13 @@ export class AbortSignalSource extends Source<void> {
       ...rest,
       init: (consumer) => {
         if (this.signal.aborted) {
-          consumer.push();
+          consumer["_push"](undefined);
           consumer.terminate("complete");
         } else {
           this.signal.addEventListener(
             "abort",
             () => {
-              consumer.push();
+              consumer["_push"](undefined);
               consumer.terminate("complete");
             },
             {

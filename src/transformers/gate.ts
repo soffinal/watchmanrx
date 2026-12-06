@@ -23,13 +23,13 @@ export class Gate<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
-    let input$: Consumer<VALUE> | undefined;
+    let input$: Consumer | undefined;
 
-    const output$ = new Consumer<VALUE>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(c) {
         input$?.next();
@@ -46,7 +46,7 @@ export class Gate<
       .consume(
         (c, v) => {
           if (v) {
-            input$ = this.$input.consume((_, v) => output$.push(v)).next();
+            input$ = this.$input.consume((_, v) => output$["_push"](v)).next();
           } else {
             input$?.terminate("complete");
             input$ = undefined;

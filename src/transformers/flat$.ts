@@ -34,8 +34,8 @@ export class Flat$<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -56,7 +56,7 @@ export class Flat$<
         if (isConsumable<VALUE>(v)) {
           v$ = v.consume(
             (_, v) => {
-              output$.push(v);
+              output$["_push"](v);
             },
             {
               terminate: () => {
@@ -67,12 +67,12 @@ export class Flat$<
           );
           v$.next();
         } else {
-          output$.push(v);
+          output$["_push"](v);
         }
       },
       { terminate: (_, r) => output$.terminate(r) },
     );
-    let v$: Consumer<any> = input$;
+    let v$: Consumer = input$;
 
     return output$;
   }

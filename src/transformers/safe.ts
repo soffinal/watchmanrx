@@ -23,8 +23,8 @@ export class Safe<
   }
   override consume(
     handler: Consumer.Handler<VALUE | Error<any>>,
-    options?: Consumer.Options<VALUE | Error<any>> | undefined,
-  ): Consumer<VALUE | Error<any>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -34,7 +34,7 @@ export class Safe<
           input$.next();
           next?.(c);
         } catch (error) {
-          c.push(new Error(error));
+          c["_push"](new Error(error));
         }
       },
       terminate(c, r) {
@@ -43,7 +43,7 @@ export class Safe<
       },
     });
 
-    const input$ = this.fn(this.$input).consume((_, v) => output$.push(v), {
+    const input$ = this.fn(this.$input).consume((_, v) => output$["_push"](v), {
       terminate: (_, r) => output$.terminate(r),
     });
 

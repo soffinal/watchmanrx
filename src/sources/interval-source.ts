@@ -16,14 +16,14 @@ export class IntervalSource<MS extends number> extends Source<number> {
   }
   consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number>,
-  ): Consumer<number> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, ...rest } = options ?? {};
     let count = 0;
     return new Consumer(handler, {
       ...rest,
       init: (consumer) => {
-        const timer = setInterval(() => consumer.push(count++), this.ms);
+        const timer = setInterval(() => consumer["_push"](count++), this.ms);
 
         const cleanup = init?.(consumer);
 

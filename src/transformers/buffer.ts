@@ -25,8 +25,8 @@ export class Buffer<
   }
   consume(
     handler: Consumer.Handler<SizedArray<VALUE, SIZE>>,
-    options?: Consumer.Options<SizedArray<VALUE, SIZE>>,
-  ): Consumer<SizedArray<VALUE, SIZE>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { size, startBufferEvery } = this;
 

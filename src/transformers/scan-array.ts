@@ -21,8 +21,8 @@ export class ScanArray<
   }
   override consume(
     handler: Consumer.Handler<VALUE[]>,
-    options?: Consumer.Options<VALUE[]> | undefined,
-  ): Consumer<VALUE[]> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     let array = new Array<VALUE>();
 

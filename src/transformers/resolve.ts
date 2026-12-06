@@ -29,8 +29,8 @@ export class Resolve<
   }
   consume(
     handler: Consumer.Handler<VALUE | Error<any>>,
-    options?: Consumer.Options<VALUE | Error<any>>,
-  ): Consumer<VALUE | Error<any>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     let count = 0;
@@ -52,11 +52,11 @@ export class Resolve<
         maybePromise
           .then((v) => {
             count--;
-            output$.push(v);
+            output$["_push"](v);
           })
           .catch((error) => {
             count--;
-            output$.push(new Error(error));
+            output$["_push"](new Error(error));
           })
           .finally(() => {
             if (!count && (c.status === "abort" || c.status === "complete")) {

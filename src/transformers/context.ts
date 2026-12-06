@@ -24,8 +24,8 @@ export class Context<
 
   override consume(
     handler: Consumer.Handler<Context.Value<VALUE, CTX>>,
-    options?: Consumer.Options<Context.Value<VALUE, CTX>> | undefined,
-  ): Consumer<Context.Value<VALUE, CTX>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { context } = this;
     return this.$input.consume(
       (c, value) => handler(c, { value, context }),

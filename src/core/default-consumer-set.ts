@@ -1,4 +1,4 @@
-import { EMPTY_FUNCTION } from "./consts";
+import { EMPTY_THIS_FUNCTION } from "./consts";
 import { Consumer } from "./consumer";
 import { ConsumerSet } from "./consumer-set";
 import { TerminateReason } from "./types";
@@ -14,7 +14,7 @@ import { TerminateReason } from "./types";
  * @template VALUE The type of values broadcast to consumers.
  */
 export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
-  private _consumers?: Set<Consumer<VALUE>> | Consumer<VALUE>;
+  private _consumers?: Set<Consumer> | Consumer;
 
   *[Symbol.iterator]() {
     if (this._consumers instanceof Set) {
@@ -38,21 +38,25 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
       const length = snapshot.length;
       this.push = (value) => {
         for (let i = 0; i < length; i++) {
-          snapshot[i].push(value);
+          snapshot[i]["_push"](value);
         }
+        return this;
       };
     } else if (this._consumers) {
       const consumer = this._consumers;
       this.push = (value) => {
-        consumer.push(value);
+        consumer["_push"](value);
+        return this;
       };
     } else {
-      this.push = EMPTY_FUNCTION;
+      this.push = EMPTY_THIS_FUNCTION;
     }
   }
-  push(value: VALUE) {}
+  push(value: VALUE): this {
+    return this;
+  }
 
-  add(consumer: Consumer<VALUE>): void {
+  add(consumer: Consumer): this {
     if (!this._consumers) {
       this._consumers = consumer;
     } else if (this._consumers instanceof Consumer) {
@@ -61,8 +65,10 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
       this._consumers.add(consumer);
     }
     this._optimizePush();
+
+    return this;
   }
-  delete(consumer: Consumer<VALUE>): boolean {
+  delete(consumer: Consumer): boolean {
     const sizeBefore = this.size;
     if (!this._consumers) {
       return false;
@@ -79,7 +85,7 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
     }
     return false;
   }
-  terminate(reason: TerminateReason): void {
+  terminate(reason: TerminateReason): this {
     if (this._consumers instanceof Set) {
       const snapshot = Array.from(this._consumers);
       for (let i = 0; i < snapshot.length; i++) {
@@ -93,5 +99,6 @@ export class DefaultConsumerSet<VALUE> implements ConsumerSet<VALUE> {
     } else {
       this._consumers?.terminate(reason);
     }
+    return this;
   }
 }

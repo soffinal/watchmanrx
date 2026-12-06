@@ -34,8 +34,8 @@ export class Scan<
 
   override consume(
     handler: Consumer.Handler<ACC>,
-    options?: Consumer.Options<ACC> | undefined,
-  ): Consumer<ACC> {
+    options?: Consumer.Options,
+  ): Consumer {
     let { acc, reducer } = this;
     return this.$input.consume((c, v) => {
       acc = reducer(acc, v);

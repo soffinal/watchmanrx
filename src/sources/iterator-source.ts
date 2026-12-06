@@ -17,8 +17,8 @@ export class IteratorSource<VALUE> extends Source<VALUE> {
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const iter =
@@ -32,7 +32,7 @@ export class IteratorSource<VALUE> extends Source<VALUE> {
         if (result.done) {
           consumer.terminate("complete");
         } else {
-          consumer.push(result.value);
+          consumer["_push"](result.value);
         }
         next?.(consumer);
       },

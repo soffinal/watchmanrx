@@ -10,8 +10,8 @@ import { Consumer } from "./consumer";
 export interface Consumable<VALUE = any> {
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE>;
+    options?: Consumer.Options,
+  ): Consumer;
 }
 
 export namespace Consumable {

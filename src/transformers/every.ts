@@ -23,8 +23,8 @@ export class Every<
   }
   override consume(
     handler: Consumer.Handler<boolean>,
-    options?: Consumer.Options<boolean> | undefined,
-  ): Consumer<boolean> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
     let ok = true;

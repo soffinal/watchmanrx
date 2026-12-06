@@ -3,7 +3,6 @@ import { describe, it, expect } from "bun:test";
 import { Source } from "./source";
 import { Stream } from "./stream";
 import { iterableSource } from "../sources/iterable-source";
-import { EMPTY } from "./consts";
 
 describe("Source", () => {
   describe("pipe", () => {

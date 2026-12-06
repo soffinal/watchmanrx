@@ -24,8 +24,8 @@ export class First<
   }
   override consume(
     handler: Consumer.Handler<VALUE | Empty>,
-    options?: Consumer.Options<VALUE | Empty> | undefined,
-  ): Consumer<VALUE | Empty> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
 

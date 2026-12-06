@@ -38,14 +38,14 @@ export class ZipSource<INPUTS extends Consumable[]> extends Source<
   }
   override consume(
     handler: Consumer.Handler<ZipedArray<INPUTS>>,
-    options?: Consumer.Options<ZipedArray<INPUTS>>,
-  ): Consumer<ZipedArray<INPUTS>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
     let count = buffer.length;
 
-    const output$ = new Consumer<ZipedArray<INPUTS>>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(consumer) {
         consumers$.forEach((c) => c.next());
@@ -69,7 +69,7 @@ export class ZipSource<INPUTS extends Consumable[]> extends Source<
             count = buffer.length;
             const values = [...buffer];
             buffer.fill(EMPTY);
-            output$.push(values as any);
+            output$["_push"](values as any);
           }
         },
         {

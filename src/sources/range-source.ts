@@ -19,8 +19,8 @@ export class RangeSource extends Source<number> {
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number> | undefined,
-  ): Consumer<number> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, ...rest } = options ?? {};
     let { start, end } = this;
 
@@ -29,7 +29,7 @@ export class RangeSource extends Source<number> {
       next(c) {
         const value = start++;
         if (value >= end) c.terminate("complete");
-        c.push(value);
+        c["_push"](value);
         next?.(c);
       },
     });

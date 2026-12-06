@@ -27,8 +27,8 @@ export class Last<
 
   override consume(
     handler: Consumer.Handler<OUTPUT_VALUE>,
-    options?: Consumer.Options<OUTPUT_VALUE> | undefined,
-  ): Consumer<OUTPUT_VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     let last: VALUE | Empty = EMPTY;
 
