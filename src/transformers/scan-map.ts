@@ -1,8 +1,8 @@
-import { Consumable } from "../core/consumable";
-import { Consumer } from "../core/consumer";
+import type { Consumable } from "../core/consumable";
+import type { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
-import { last } from "./last";
-import { ValueOfConsumable } from "../core/types";
+import type { last } from "./last";
+import type { ValueOfConsumable } from "../core/types";
 
 /**
  * Accumulates all values into a growing map and yields the map reference after each push.
@@ -10,7 +10,10 @@ import { ValueOfConsumable } from "../core/types";
  * Use with {@link last} to get the final collected map.
  *
  * @example
- * valuesSource(1, 2, 3).pipe(scanMap()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
+ * new ScanMap(valuesSource(["a",1], ["b",2], ["c",3]))
+ * .pipe(scanMap())
+ * .pipe(last())
+ * .pipe(listen(console.log)); // Map(["a",1], ["b",2], ["c",3])
  */
 export class ScanMap<
   INPUT extends Consumable<readonly [any, any]>,
@@ -48,7 +51,10 @@ export class ScanMap<
  * Use with {@link last} to get the final collected map.
  *
  * @example
- * valuesSource(1, 2, 3).pipe(scanMap()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
+ * valuesSource(["a",1], ["b",2], ["c",3])
+ * .pipe(scanMap())
+ * .pipe(last())
+ * .pipe(listen(console.log)); // Map(["a",1], ["b",2], ["c",3])
  */
 export function scanMap<INPUT extends Consumable>() {
   return ($input: INPUT) => new ScanMap($input);
