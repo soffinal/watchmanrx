@@ -85,16 +85,17 @@ The fundamental unit of consumption. A `Consumer` receives values and controls i
 Generally you will not create a `Consumer` manually since you get it from a `Consumable`.
 
 ```ts
-import { Consumer } from "watchmanrx";
+import { Stream } from "watchmanrx";
 
-const consumer = new Consumer<number>((self, value) => {
+const stream = new Stream<number>();
+const consumer = stream.consume((consumer, value) => {
   console.log(value);
-  self.next(); // grant credit for the next value
+  consumer.next(); // grant credit for the next value
 });
 
 consumer.next(); // grant initial credit
-consumer.push(1); // processed immediately
-consumer.push(2); // queued, processed after handler calls next()
+stream.push(1); // processed immediately
+stream.push(2); // queued, processed after handler calls next()
 
 // drains the remaining queue at the consumer's own pace
 consumer.terminate("complete");
@@ -103,31 +104,16 @@ consumer.terminate("complete");
 consumer.terminate("abort");
 ```
 
-Beyond receiving and processing values, a `Consumer` is fully introspectable. Every internal moment is consumable as a first-class `Source` you can pipe and compose:
-
-| Event              | Yields                                             |
-| ------------------ | -------------------------------------------------- |
-| `$push`            | Every value delivered to the consumer              |
-| `$beforeConsuming` | Every value just before the handler runs           |
-| `$afterConsuming`  | Every value just after the handler calls `.next()` |
-| `$next`            | When the queue is exhausted and credit is granted  |
-| `$drain`           | When the consumer enters drain state               |
-| `$terminate`       | The termination reason                             |
-
-A property `inProcessValue` holds the value currently being handled, accessible at any point during handler execution.
-
 **Resource management** via `using` / `await using`:
 
 ```ts
 {
-  using consumer = new Consumer<number>(handler, options); // terminates with "abort" on scope exit
+  using consumer = stream.consume(handler, options); // terminates with "abort" on scope exit
 }
 {
-  await using consumer = new Consumer<number>(handler, options); // terminates with "complete" on scope exit
+  await using consumer = stream.consume(handler, options); // terminates with "complete" on scope exit
 }
 ```
-
-This makes a `Consumer` a self-contained execution unit you can monitor, trace, and build flow control around — without touching the pipeline itself.
 
 ### Source
 
@@ -189,18 +175,14 @@ stream.terminate("complete");
 const stream2 = new Stream({
   fastestConsumerNext(self, consumer) {
     //stream2 and self are the same instance
-    self.push("hello: " + consumer.name);
-    //you can even target some consumers
-    if (consumer.name.startsWith("some name")) {
-      consumer.push("some value");
-    }
+    self.push("hello");
   },
   //and/or
   // slowestConsumerNext(stream, consumer){}
 });
 
-stream2.pipe(take(3)).pipe(console());
-stream2.pipe(take(3)).pipe(console());
+stream2.pipe(take(3)).pipe(listen((v) => console.log(v, ":", consumer_1)));
+stream2.pipe(take(3)).pipe(listen((v) => console.log(v, ":", consumer_2)));
 //hello: consumer_1
 //hello: consumer_1
 //hello: consumer_1

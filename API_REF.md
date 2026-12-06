@@ -31,48 +31,29 @@ new Consumer(handler: Consumer.Handler<VALUE>, options?: Consumer.Options)
 
 **`Consumer.Options`**
 
-| Option            | Type                              | Description                         |
-| ----------------- | --------------------------------- | ----------------------------------- |
-| `name`            | `string`                          | Name override                       |
-| `queueFactory`    | `() => Queue<VALUE>`              | Custom queue                        |
-| `init`            | `(c) => InitCleanup \| undefined` | Setup; return cleanup fn            |
-| `push`            | `(c, value) => void`              | Called on every push                |
-| `beforeConsuming` | `(c, value) => void`              | Before handler runs                 |
-| `afterConsuming`  | `(c, value) => void`              | After handler calls next            |
-| `next`            | `(c) => void`                     | When credit granted and queue empty |
-| `drain`           | `(c) => void`                     | When entering drain state           |
-| `terminate`       | `(c, reason) => void`             | On termination                      |
+| Option         | Type                              | Description                         |
+| -------------- | --------------------------------- | ----------------------------------- |
+| override       |
+| `queueFactory` | `() => Queue`                     | Custom queue                        |
+| `init`         | `(c) => InitCleanup \| undefined` | Setup; return cleanup fn            |
+| `next`         | `(c) => void`                     | When credit granted and queue empty |
+| `drain`        | `(c) => void`                     | When entering drain state           |
+| `terminate`    | `(c, reason) => void`             | On termination                      |
 
 **Properties**
 
-| Property         | Type                        | Description                                    |
-| ---------------- | --------------------------- | ---------------------------------------------- |
-| `name`           | `string`                    | Consumer name for tracing                      |
-| `handler`        | `Consumer.Handler<VALUE>`   | Current handler (replaceable)                  |
-| `options`        | `Consumer.Options`          | Current options                                |
-| `status`         | `Consumer.Status`           | `"active" \| "drain" \| "complete" \| "abort"` |
-| `credit`         | `number`                    | Available credits                              |
-| `queue`          | `Queue<VALUE> \| undefined` | Internal buffer                                |
-| `inProcessValue` | `VALUE \| Empty`            | Value currently in handler                     |
+| Property    | Type              | Description                                    |
+| ----------- | ----------------- | ---------------------------------------------- |
+| `status`    | `Consumer.Status` | `"active" \| "drain" \| "complete" \| "abort"` |
+| `credit`    | `number`          | Available credits                              |
+| `queueSize` | `number`          | Internal buffer size                           |
 
 **Methods**
 
-| Method              | Description                                                       |
-| ------------------- | ----------------------------------------------------------------- |
-| `push(value)`       | Deliver a value; processed immediately if credit > 0, else queued |
-| `next()`            | Grant one credit                                                  |
-| `terminate(reason)` | `"abort"` clears queue immediately; `"complete"` drains first     |
-
-**Event Sources**
-
-| Source             | Yields                                         |
-| ------------------ | ---------------------------------------------- |
-| `$push`            | Every value delivered                          |
-| `$beforeConsuming` | Every value just before handler runs           |
-| `$afterConsuming`  | Every value just after handler calls `.next()` |
-| `$next`            | When queue is exhausted and credit is granted  |
-| `$drain`           | When consumer enters drain state               |
-| `$terminate`       | The termination reason                         |
+| Method              | Description                                                   |
+| ------------------- | ------------------------------------------------------------- |
+| `next()`            | Grant one credit                                              |
+| `terminate(reason)` | `"abort"` clears queue immediately; `"complete"` drains first |
 
 **Resource management**
 
@@ -135,7 +116,6 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 | Option                | Type                                                                          | Description                                            |
 | --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `name`                | `string`                                                                      | Name override                                          |
 | `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                    | Custom ConsumerSet                                     |
 | `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options) => Consumer`   | Custom Consumer fabric                                 |
 | `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)` | Setup; return cleanup fn                               |
