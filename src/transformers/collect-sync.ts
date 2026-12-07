@@ -7,7 +7,6 @@ import { Empty, ValueOfConsumable } from "../core/types";
  * the first value it pull or EMPTY if the source has no value
  * If you wonder how about the rest of values, precede it with
  * any accumulator transformer like `scan` followed by `last` before this one
- * or simply use the provided collectors.
  *
  * @returns value or EMPTY
  */
