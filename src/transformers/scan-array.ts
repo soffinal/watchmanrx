@@ -7,7 +7,7 @@ import { ValueOfConsumable } from "../core/types";
 /**
  * Accumulates all values into a growing array and yields the array reference after each push.
  * The same array instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected array.
+ * Use with {@link last} to get the final collected array or an ampty array if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
@@ -34,7 +34,7 @@ export class ScanArray<
       {
         ...rest,
         terminate(c, r) {
-          (array as any) = null;
+          if (!array.length) handler(c, array);
           terminate?.(c, r);
         },
       },
@@ -45,7 +45,7 @@ export class ScanArray<
 /**
  * Accumulates all values into a growing array and yields the array reference after each push.
  * The same array instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected array.
+ * Use with {@link last} to get the final collected array or an ampty array if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]

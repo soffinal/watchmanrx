@@ -7,7 +7,7 @@ import type { ValueOfConsumable } from "../core/types";
 /**
  * Accumulates all values into a growing map and yields the map reference after each push.
  * The same map instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected map.
+ * Use with {@link last} to get the final collected map or an ampty map if the source has no value..
  *
  * @example
  * new ScanMap(valuesSource(["a",1], ["b",2], ["c",3]))
@@ -37,7 +37,7 @@ export class ScanMap<
       {
         ...rest,
         terminate(c, r) {
-          (map as any) = null;
+          if (!map.size) handler(c, map);
           terminate?.(c, r);
         },
       },
@@ -48,7 +48,7 @@ export class ScanMap<
 /**
  * Accumulates all values into a growing map and yields the map reference after each push.
  * The same map instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected map.
+ * Use with {@link last} to get the final collected map or an ampty map if the source has no value..
  *
  * @example
  * valuesSource(["a",1], ["b",2], ["c",3])

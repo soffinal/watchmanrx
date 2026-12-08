@@ -7,6 +7,7 @@ import { last } from "./last";
 /**
  * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
+ * It yield the initial accumulator if the source terminate without yielding.
  *
  * @example
  * valuesSource(1, 2, 3)
@@ -36,17 +37,30 @@ export class Scan<
     handler: Consumer.Handler<ACC>,
     options?: Consumer.Options,
   ): Consumer {
+    const { terminate, ...rest } = options ?? {};
     let { acc, reducer } = this;
-    return this.$input.consume((c, v) => {
-      acc = reducer(acc, v);
-      handler(c, acc);
-    }, options);
+    let hasValue = false;
+    return this.$input.consume(
+      (c, v) => {
+        hasValue = true;
+        acc = reducer(acc, v);
+        handler(c, acc);
+      },
+      {
+        ...rest,
+        terminate(c, r) {
+          if (!hasValue) handler(c, acc);
+          terminate?.(c, r);
+        },
+      },
+    );
   }
 }
 /**
  * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
- *
+ * It yield the initial accumulator if the source terminate without yielding.
+ * 
  * @param acc Initial accumulator.
  * @param reducer `(acc, value) => acc`.
  *

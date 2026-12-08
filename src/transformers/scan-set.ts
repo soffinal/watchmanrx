@@ -7,7 +7,7 @@ import { ValueOfConsumable } from "../core/types";
 /**
  * Accumulates all values into a growing set and yields the set reference after each push.
  * The same set instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected set.
+ * Use with {@link last} to get the final collected set or an ampty set if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanSet()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)
@@ -34,7 +34,7 @@ export class ScanSet<
       {
         ...rest,
         terminate(c, r) {
-          (set as any) = null;
+          if (!set.size) handler(c, set);
           terminate?.(c, r);
         },
       },
@@ -45,7 +45,7 @@ export class ScanSet<
 /**
  * Accumulates all values into a growing set and yields the set reference after each push.
  * The same set instance is mutated and yielded each time for performance.
- * Use with {@link last} to get the final collected set.
+ * Use with {@link last} to get the final collected set or an ampty set if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanSet()).pipe(last()).pipe(listen(console.log)); // Set(1, 2, 3)

@@ -1,3 +1,4 @@
+import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { valuesSource } from "../sources/values-source";
 import { scanArray } from "./scan-array";
@@ -24,7 +25,7 @@ describe("scanArray", () => {
     expect(result).toEqual([1, 2, 3]);
   });
 
-  it("yields EMPTY via last() on empty stream", () => {
+  it("yields empty Array via last() on empty stream", () => {
     let result: any;
     new Stream()
       .terminate("complete")
@@ -36,6 +37,6 @@ describe("scanArray", () => {
         }),
       );
 
-    expect(result).toEqual(EMPTY);
+    expect(result).toEqual([]);
   });
 });

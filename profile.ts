@@ -1,7 +1,6 @@
-import { Source } from "./core/source";
-import { Stream } from "./core/stream";
-import { filter } from "./transformers/filter";
 import {} from "bun";
+import { Source, Stream, filter } from "./src";
+
 function getHeapSize(): number {
   Bun.gc(true);
   return process.memoryUsage().heapUsed;
@@ -18,7 +17,7 @@ function runMemoryProfile() {
     let stream: Source<any> = new Stream<any>();
 
     for (let j = 0; j < STAGES; j++) {
-      stream = stream.pipe(filter((v) => (v / v) * v > 0));
+      stream = stream.pipe(filter((v) => ((v + 2) / v) * v > 0));
     }
     pipelines[i] = stream.consume((self) => self.next()).next();
   }
@@ -49,7 +48,7 @@ runMemoryProfile();
 
 // === STREAM BENCHMARK RESULTS ===
 // Total Batch Size:      5,000 pipelines of 200 stages
-// Total Heap Increase:   269.39 MB
-// Average Per Pipeline:  56,494 bytes
-// Average Per Stage:     282 bytes
-// ===============================
+// Total Heap Increase:   217.02 MB
+// Average Per Pipeline:  45,513 bytes
+// Average Per Stage:     228 bytes
+// ==

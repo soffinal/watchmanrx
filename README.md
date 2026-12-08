@@ -1023,6 +1023,50 @@ Prints each value to the console and eagerly drains the stream via `pump()`.
 valuesSource(1, 2, 3).pipe(console("result:")); // result: 1, result: 2, result: 3
 ```
 
+### Sink
+
+#### `collect()` — [ref](./API_REF.md#collect)
+
+break the pipeline by returning a promise of the first value yielded.
+use with aggregate transformers to collect all or part of the stream.
+
+```ts
+const value = await valuesSource(1, 2, 3).pipe(collect()); // 1
+//or
+const value = await valuesSource(1, 2, 3).pipe(last()).pipe(collect()); // 3
+//or
+const total = await valuesSource(1, 2, 3)
+  .pipe(sum())
+  .pipe(last())
+  .pipe(collect()); // 6
+//or
+const array = await valuesSource(1, 2, 3)
+  .pipe(scanArray())
+  .pipe(last())
+  .pipe(collect()); // [1,2,3]
+```
+
+#### `collectSync()` — [ref](./API_REF.md#collectsync)
+
+break the pipeline by returning the first value yielded synchronously.
+use with aggregate transformers to collect all or part of the stream.
+
+```ts
+const value = valuesSource(1, 2, 3).pipe(collectSync()); // 1
+//or
+const value = valuesSource(1, 2, 3).pipe(last()).pipe(collectSync()); // 3
+//or
+const total = valuesSource(1, 2, 3)
+  .pipe(sum())
+  .pipe(last())
+  .pipe(collectSync()); // 6
+//or
+const array = valuesSource(1, 2, 3)
+  .pipe(scanArray())
+  .pipe(last())
+  .pipe(collectSync()); // [1,2,3]
+```
+
 ## Protocol
 
 The communication model is formally specified here [EGSP ](https://github.com/soffinal/egsp).

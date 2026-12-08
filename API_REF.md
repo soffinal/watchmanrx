@@ -654,6 +654,36 @@ scanArray();
 
 ---
 
+#### `scanMap()`
+
+Accumulates all values into a growing Map (mutated in place). Use `last()` for the final Map.
+
+```ts
+scanMap();
+```
+
+---
+
+#### `scanObject()`
+
+Accumulates all values into a growing Object (mutated in place). Use `last()` for the final Object.
+
+```ts
+scanObject();
+```
+
+---
+
+#### `scanSet()`
+
+Accumulates all values into a growing Set (mutated in place). Use `last()` for the final Set.
+
+```ts
+scanSet();
+```
+
+---
+
 #### `resolve(concurrency?)`
 
 Resolves a stream of `Promise`s. Yields resolved values or `Error<reason>` for rejections. Default concurrency `1`.
@@ -961,8 +991,36 @@ print(label?: string)
 
 #### `console(label?)`
 
-Prints each value to the console and eagerly drains the stream via `pump()`. Terminal operator.
+Prints each value to the console and eagerly drains the stream via `pump()`.
 
 ```ts
-console(label?: string)
+source.pipe(console(label?: string))
+```
+
+---
+
+### Sink
+
+#### `collect()`
+
+break the pipeline by returning a promise of the first value yielded.
+use with aggregate transformers to collect all or part of the values.
+
+```ts
+const value = await source.pipe(collect());
+//or
+const array = await source.pipe(scanArray()).pipe(last()).pipe(collect());
+```
+
+---
+
+#### `collectSync()`
+
+break the pipeline by returning the first value yielded synchronously.
+use with aggregate transformers to collect all or part of the values.
+
+```ts
+const value = source.pipe(collectSync());
+//or
+const array = source.pipe(scanArray()).pipe(last()).pipe(collectSync());
 ```

@@ -5,9 +5,8 @@ import { scanSet } from "./scan-set";
 import { last } from "./last";
 import { listen } from "./listen";
 import { Stream } from "../core/stream";
-import { EMPTY } from "../core/consts";
 
-describe("scanArray", () => {
+describe("scanSet", () => {
   it("accumulates values into a growing set", () => {
     const snapshots: number[][] = [];
     valuesSource(1, 2, 3)
@@ -25,7 +24,7 @@ describe("scanArray", () => {
     expect([...result]).toEqual([1, 2, 3]);
   });
 
-  it("yields EMPTY via last() on empty stream", () => {
+  it("yields empty set via last() on empty stream", () => {
     let result: any;
     new Stream()
       .terminate("complete")
@@ -37,6 +36,6 @@ describe("scanArray", () => {
         }),
       );
 
-    expect(result).toEqual(EMPTY);
+    expect(result).toBeInstanceOf(Set);
   });
 });

@@ -1,3 +1,4 @@
+import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { valuesSource } from "../sources/values-source";
 import { batch } from "./batch";
