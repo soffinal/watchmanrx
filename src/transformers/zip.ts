@@ -7,7 +7,7 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
 
 /**
  * Combines values from multiple streams pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the inputs terminate.
 
@@ -18,8 +18,8 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
 export class Zip<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
+  INPUT extends Consumable,
+  OTHERS extends Consumable[],
 > extends Source<ZipedArray<[INPUT, ...OTHERS]>> {
   private $inputs: [INPUT, ...OTHERS];
   private _$rest?: Stream<
@@ -46,14 +46,14 @@ export class Zip<
   }
   override consume(
     handler: Consumer.Handler<ZipedArray<[INPUT, ...OTHERS]>>,
-    options?: Consumer.Options<ZipedArray<[INPUT, ...OTHERS]>>,
-  ): Consumer<ZipedArray<[INPUT, ...OTHERS]>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
     let count = buffer.length;
 
-    const output$ = new Consumer<ZipedArray<[INPUT, ...OTHERS]>>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(c) {
         consumers$.forEach((c) => c.next());
@@ -77,7 +77,7 @@ export class Zip<
             count = buffer.length;
             const values = [...buffer];
             buffer.fill(EMPTY);
-            output$.push(values as any);
+            output$["_push"](values as any);
           }
         },
         {
@@ -93,7 +93,7 @@ export class Zip<
 }
 /**
  * Combines values from multiple streams pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the inputs terminate.
  *
@@ -105,9 +105,8 @@ export class Zip<
  * s1.pipe(zip(s2)).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export function zip<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
->(...others: OTHERS) {
+export function zip<INPUT extends Consumable, OTHERS extends Consumable[]>(
+  ...others: OTHERS
+) {
   return ($input: INPUT) => new Zip($input, others);
 }

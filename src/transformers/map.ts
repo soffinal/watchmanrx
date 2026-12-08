@@ -14,7 +14,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(map(v => v * 2)).pipe(listen(console.log)); // 2, 4, 6
  */
 export class Map<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   MAPPED = VALUE,
 > extends Source<MAPPED> {
@@ -26,8 +26,8 @@ export class Map<
   }
   override consume(
     handler: Consumer.Handler<MAPPED>,
-    options?: Consumer.Options<MAPPED>,
-  ): Consumer<MAPPED> {
+    options?: Consumer.Options,
+  ): Consumer {
     let index = 0;
 
     return this.$input.consume(
@@ -49,7 +49,7 @@ export class Map<
  * valuesSource(1, 2, 3).pipe(map(v => v * 2)).pipe(listen(console.log)); // 2, 4, 6
  */
 export function map<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   MAPPED = VALUE,
 >(mapper: (value: VALUE, index: number) => MAPPED) {

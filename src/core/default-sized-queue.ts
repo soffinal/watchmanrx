@@ -10,7 +10,7 @@ import { DefaultQueue } from "./default-queue";
  *
  * @template VALUE The type of values stored.
  */
-export class DefaultSizedQueue<VALUE> extends DefaultQueue<VALUE> {
+export class DefaultSizedQueue<VALUE = any> extends DefaultQueue<VALUE> {
   constructor(
     private maxSize: number,
     private options?: DefaultSizedQueue.Options<VALUE>,

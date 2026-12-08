@@ -5,8 +5,9 @@ import { ValueOfConsumable } from "../core/types";
 import { last } from "./last";
 
 /**
- * Accumulates values with a reducer and emits the running accumulator after each value.
+ * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
+ * It yield the initial accumulator if the source terminate without yielding.
  *
  * @example
  * valuesSource(1, 2, 3)
@@ -20,7 +21,7 @@ import { last } from "./last";
     .pipe(listen(console.log)); // 6
  */
 export class Scan<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   ACC,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<ACC> {
@@ -34,19 +35,32 @@ export class Scan<
 
   override consume(
     handler: Consumer.Handler<ACC>,
-    options?: Consumer.Options<ACC> | undefined,
-  ): Consumer<ACC> {
+    options?: Consumer.Options,
+  ): Consumer {
+    const { terminate, ...rest } = options ?? {};
     let { acc, reducer } = this;
-    return this.$input.consume((c, v) => {
-      acc = reducer(acc, v);
-      handler(c, acc);
-    }, options);
+    let hasValue = false;
+    return this.$input.consume(
+      (c, v) => {
+        hasValue = true;
+        acc = reducer(acc, v);
+        handler(c, acc);
+      },
+      {
+        ...rest,
+        terminate(c, r) {
+          if (!hasValue) handler(c, acc);
+          terminate?.(c, r);
+        },
+      },
+    );
   }
 }
 /**
- * Accumulates values with a reducer and emits the running accumulator after each value.
+ * Accumulates values with a reducer and yields the running accumulator after each value.
  * pipe {@link last} after it and you get a standard `reduce` behavior
- *
+ * It yield the initial accumulator if the source terminate without yielding.
+ * 
  * @param acc Initial accumulator.
  * @param reducer `(acc, value) => acc`.
  *
@@ -61,7 +75,7 @@ export class Scan<
     .pipe(listen(console.log)); // 6
  */
 export function scan<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   ACC,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(acc: ACC, reducer: (acc: ACC, value: VALUE) => ACC) {

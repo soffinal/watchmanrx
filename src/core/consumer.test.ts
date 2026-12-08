@@ -3,90 +3,79 @@ import { describe, it, expect, mock } from "bun:test";
 import { Consumer } from "./consumer";
 import { Stream } from "./stream";
 
-function collect<T>(setup: (consumer: Consumer<T>) => void): T[] {
-  const results: T[] = [];
-  const consumer = new Consumer<T>((self, v) => {
-    results.push(v);
-    self.next();
-  });
-  consumer.next();
-  setup(consumer);
-  return results;
-}
-
 describe("Consumer", () => {
   describe("credit system", () => {
     it("does not process values without credit", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
         self.next();
       });
-      consumer.push(1);
-      consumer.push(2);
+      consumer["_push"](1);
+      consumer["_push"](2);
       expect(results).toEqual([]);
     });
 
     it("processes value immediately when credit is available", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
         self.next();
       });
       consumer.next();
-      consumer.push(1);
+      consumer["_push"](1);
       expect(results).toEqual([1]);
     });
 
     it("queues values and drains in order when credit is granted", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
         self.next();
       });
-      consumer.push(1);
-      consumer.push(2);
-      consumer.push(3);
+      consumer["_push"](1);
+      consumer["_push"](2);
+      consumer["_push"](3);
       consumer.next();
       expect(results).toEqual([1, 2, 3]);
     });
 
     it("tracks credit count correctly", () => {
-      const consumer = new Consumer<number>((self, v) => {});
+      const consumer = new Consumer((self, v) => {});
       consumer.next();
       consumer.next();
       expect(consumer.credit).toBe(2);
-      consumer.push(1);
+      consumer["_push"](1);
       expect(consumer.credit).toBe(1);
     });
   });
 
   describe("status lifecycle", () => {
     it("starts as active", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new Consumer(() => {});
       expect(consumer.status).toBe("active");
     });
 
     it("abort terminates immediately and clears queue", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
         self.next();
       });
-      consumer.push(1);
-      consumer.push(2);
+      consumer["_push"](1);
+      consumer["_push"](2);
       consumer.terminate("abort");
       expect(consumer.status).toBe("abort");
-      expect(consumer.queue).toEqual(undefined);
+      expect(consumer["_queue"]).toEqual(undefined);
     });
 
     it("complete drains queue before terminating", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
       });
-      consumer.push(1);
-      consumer.push(2);
+      consumer["_push"](1);
+      consumer["_push"](2);
       consumer.terminate("complete");
       expect(consumer.status).toBe("drain");
       consumer.next();
@@ -98,18 +87,18 @@ describe("Consumer", () => {
 
     it("push is no-op after termination", () => {
       const results: number[] = [];
-      const consumer = new Consumer<number>((self, v) => {
+      const consumer = new Consumer((self, v) => {
         results.push(v);
         self.next();
       });
       consumer.next();
       consumer.terminate("abort");
-      consumer.push(99);
+      consumer["_push"](99);
       expect(results).toEqual([]);
     });
 
     it("next is no-op after termination", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new Consumer(() => {});
       consumer.terminate("abort");
       expect(() => consumer.next()).not.toThrow();
       expect(consumer.credit).toBe(0);
@@ -119,7 +108,7 @@ describe("Consumer", () => {
   describe("options", () => {
     it("calls init on construction and cleanup on termination", () => {
       const cleanup = mock((reason: string) => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new Consumer((self) => self.next(), {
         init: () => cleanup,
       });
       consumer.terminate("complete");
@@ -128,7 +117,7 @@ describe("Consumer", () => {
 
     it("calls next option when credit is granted with empty queue", () => {
       const onNext = mock(() => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new Consumer((self) => self.next(), {
         next: onNext,
       });
       consumer.next();
@@ -137,7 +126,7 @@ describe("Consumer", () => {
 
     it("calls terminate option on termination", () => {
       const onTerminate = mock(() => {});
-      const consumer = new Consumer<number>((self) => self.next(), {
+      const consumer = new Consumer((self) => self.next(), {
         terminate: onTerminate,
       });
       consumer.terminate("complete");
@@ -146,118 +135,25 @@ describe("Consumer", () => {
 
     it("calls drain option when complete is called with queued values", () => {
       const onDrain = mock(() => {});
-      const consumer = new Consumer<number>((self, v) => self.next(), {
+      const consumer = new Consumer((self, v) => self.next(), {
         drain: onDrain,
       });
-      consumer.push(1);
+      consumer["_push"](1);
       consumer.terminate("complete");
       expect(onDrain).toHaveBeenCalled();
     });
   });
 
-  describe("pushBatch / pushMany", () => {
-    it("pushBatch delivers all values in order", () => {
-      const results = collect<number>((c) => c.pushBatch([1, 2, 3]));
-      expect(results).toEqual([1, 2, 3]);
-    });
-
-    it("pushMany delivers all values in order", () => {
-      const results = collect<number>((c) => c.pushMany(4, 5, 6));
-      expect(results).toEqual([4, 5, 6]);
-    });
-  });
-
   describe("Symbol.dispose/asyncDipose", () => {
     it("terminates with abort via using keyword pattern", () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new Consumer(() => {});
       consumer[Symbol.dispose]();
       expect(consumer.status).toBe("abort");
     });
     it("terminates with complete via await using keyword pattern", async () => {
-      const consumer = new Consumer<number>(() => {});
+      const consumer = new Consumer(() => {});
       await consumer[Symbol.asyncDispose]();
       expect(consumer.status).toBe("complete");
-    });
-  });
-  describe("lifecycle events", () => {
-    it("$push emits every pushed value", () => {
-      const pushed: number[] = [];
-      const consumer = new Consumer<number>(() => {});
-      consumer.$push
-        .consume((c, v) => {
-          pushed.push(v);
-          c.next();
-        })
-        .next();
-
-      consumer.push(1).push(2);
-      expect(pushed).toEqual([1, 2]);
-    });
-
-    it("$next emits when the consumer pull (grant credit)", () => {
-      let count = 0;
-      const consumer = new Consumer<number>((c) => c.next());
-      consumer.$next
-        .consume((c) => {
-          count++;
-          c.next();
-        })
-        .next();
-
-      consumer.push(1).push(2);
-      consumer.next();
-
-      expect(count).toBe(2);
-    });
-
-    it("$terminate emits the reason on termination", () => {
-      const consumer = new Consumer<number>(() => {});
-      let reason: string | undefined;
-      consumer.$terminate
-        .consume((self, r) => {
-          reason = r;
-          self.next();
-        })
-        .next();
-      consumer.terminate("complete");
-      expect(reason).toBe("complete");
-    });
-
-    it("$terminate replays reason to late subscribers", () => {
-      const consumer = new Consumer<number>(() => {});
-      consumer.terminate("abort");
-      let reason: string | undefined;
-      consumer.$terminate
-        .consume((self, r) => {
-          reason = r;
-          self.next();
-        })
-        .next();
-
-      expect(reason).toBe("abort");
-    });
-    it("should have not a circular calls", () => {
-      const stream = new Stream<number>();
-      const values: number[] = [];
-      let nextCalls = 0;
-      const consumer = stream
-        .consume((c, v) => {
-          values.push(v);
-          c.next();
-        })
-        .next();
-
-      consumer.$next
-        .consume((c) => {
-          nextCalls++;
-          c.next();
-        })
-        .next();
-
-      stream.pushMany(1, 2, 3);
-
-      expect(values).toEqual([1, 2, 3]);
-      expect(nextCalls).toBe(3);
     });
   });
 });

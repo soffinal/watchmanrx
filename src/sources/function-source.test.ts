@@ -2,7 +2,7 @@ import { describe, it, expect, mock } from "bun:test";
 import { functionSource } from "./function-source";
 
 describe("functionSource source", () => {
-  it("should emit a two random values", () => {
+  it("should yield a two random values", () => {
     const fn = mock((v: string) => {});
     const source = functionSource(() => Math.random().toFixed(2));
     source

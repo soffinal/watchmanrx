@@ -4,7 +4,7 @@ import { listen } from "./listen";
 import { Stream } from "../core/stream";
 
 describe("debounce", () => {
-  it("emits only after silence window expires", async () => {
+  it("yields only after silence window expires", async () => {
     const source = new Stream<number>();
     const results: number[] = [];
     source.pipe(debounce(50)).pipe(listen((v) => results.push(v)));
@@ -28,7 +28,7 @@ describe("debounce", () => {
     expect(results).toEqual([3]);
   });
 
-  it("emits each value if spaced further apart than window", async () => {
+  it("yields each value if spaced further apart than window", async () => {
     const source = new Stream<number>();
     const results: number[] = [];
     source.pipe(debounce(30)).pipe(listen((v) => results.push(v)));

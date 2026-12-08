@@ -1,4 +1,4 @@
-import { SourceDriver, TerminateReason, ValueOfConsumable } from "./types";
+import { SourceDriver, Status, TerminateReason } from "./types";
 import { Consumer } from "./consumer";
 import { EMPTY_THIS_FUNCTION } from "./consts";
 import { DefaultConsumerSet } from "./default-consumer-set";
@@ -21,27 +21,23 @@ import { Consumable } from "./consumable";
  * @example
  * const stream = new Stream<number>();
  * stream.consume((consumer, value) => { console.log(value); consumer.next(); }).next();
- * stream.pushMany(1,2,3);
+ * stream.push(1,2,3);
  * stream.terminate("complete");
  */
-export class Stream<VALUE>
+export class Stream<VALUE = any>
   extends Source<VALUE>
   implements Disposable, AsyncDisposable
 {
-  /** The number of instances (used for default names) */
-  private static instancesCount = -1;
-
   private _options: Stream.Options<VALUE>;
   private _events: Stream.Events<VALUE>;
   private _consumerSet: ConsumerSet<VALUE>;
-  private _status: Stream.Status;
+  private _status: Status;
   private _initCleanup?: (reason: TerminateReason) => void;
-  private pulling = false;
+  private _pulling = false;
   private _requests = 0;
-  private _lastRequestConsumer?: Consumer<VALUE>;
+  private _lastRequestConsumer?: Consumer;
   constructor(options?: Stream.Options<VALUE>) {
-    super(options?.name ?? "stream");
-    Stream.instancesCount++;
+    super();
 
     this._options = options ?? {};
     this._events = {};
@@ -50,17 +46,17 @@ export class Stream<VALUE>
       this._options.consumerSetFactory?.() ?? new DefaultConsumerSet();
     this._status = "active";
 
-    if (this.status === "active")
-      this._initCleanup = this._options?.init?.(this);
+    this._initCleanup = this._options?.init?.(this);
   }
   /** Terminates the stream with `"complete"` when used with the `await using` keyword. */
   async [Symbol.asyncDispose]() {
     await new Promise<void>((resolve) => {
       const terminate = this._options.terminate;
-      this.setOption("terminate", (c, r) => {
+      this._options.terminate = (c, r) => {
         resolve();
         terminate?.(c, r);
-      });
+      };
+
       this.terminate("complete");
     });
   }
@@ -68,40 +64,14 @@ export class Stream<VALUE>
   [Symbol.dispose]() {
     this.terminate("abort");
   }
-
-  get options(): Stream.Options<VALUE> {
-    return this._options;
-  }
-  set options(
-    options: Omit<Stream.Options<VALUE>, "consumerSetFactory" | "init">,
-  ) {
-    this._options = options;
-  }
-  getOption<NAME extends keyof Stream.Options<VALUE>>(
-    name: NAME,
-  ): Stream.Options<VALUE>[NAME] {
-    return this._options[name];
-  }
-  setOption<
-    NAME extends keyof Omit<
-      Stream.Options<VALUE>,
-      "consumerSetFactory" | "init"
-    >,
-  >(
-    name: NAME,
-    value: Omit<Stream.Options<VALUE>, "consumerSetFactory" | "init">[NAME],
-  ): this {
-    this._options[name] = value;
-    return this;
-  }
   /**  {@link ConsumerSet} is the consumers manager*/
   get consumerSet(): ConsumerSet<VALUE> {
     return this._consumerSet;
   }
-  get status(): Stream.Status {
+  get status(): Status {
     return this._status;
   }
-  /** Emits every value passed to {@link push}. */
+  /** Yields every value passed to {@link push}. */
   get $push(): Source<VALUE> {
     return Source.from(
       (this._events.$push ??= new Stream<VALUE>({
@@ -109,55 +79,54 @@ export class Stream<VALUE>
       })),
     );
   }
-  /** Emits the fastest {@link Consumer} that called `next()`. */
-  get $fastestConsumerNext(): Source<Consumer<VALUE>> {
+  /** Yields the fastest {@link Consumer} that called `next()`. */
+  get $fastestConsumerNext(): Source<Consumer> {
     return Source.from(
-      (this._events.$fastestConsumerNext ??= new Stream<Consumer<VALUE>>({
+      (this._events.$fastestConsumerNext ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$fastestConsumerNext = undefined),
       })),
     );
   }
-  get $slowestConsumerNext(): Source<Consumer<VALUE>> {
+  get $slowestConsumerNext(): Source<Consumer> {
     return Source.from(
-      (this._events.$slowestConsumerNext ??= new Stream<Consumer<VALUE>>({
+      (this._events.$slowestConsumerNext ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$slowestConsumerNext = undefined),
       })),
     );
   }
-
-  /** Emits every {@link Consumer} created via {@link consume}. */
-  get $consumerJoin(): Source<Consumer<VALUE>> {
+  /** Yields every {@link Consumer} created via {@link consume}. */
+  get $consumerJoin(): Source<Consumer> {
     return Source.from(
-      (this._events.$consumerJoin ??= new Stream<Consumer<VALUE>>({
+      (this._events.$consumerJoin ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$consumerJoin = undefined),
       })),
     );
   }
-  /** Emits every {@link Consumer} terminated independently or terminated by the stream termination. */
-  get $consumerLeft(): Source<Consumer<VALUE>> {
+  /** Yields every {@link Consumer} terminated independently or terminated by the stream termination. */
+  get $consumerLeft(): Source<Consumer> {
     return Source.from(
-      (this._events.$consumerLeft ??= new Stream<Consumer<VALUE>>({
+      (this._events.$consumerLeft ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$consumerLeft = undefined),
       })),
     );
   }
-  /** Emits the first {@link Consumer} created when the stream had no consumers. */
-  get $firstConsumerJoin(): Source<Consumer<VALUE>> {
+  /** Yields the first {@link Consumer} created when the stream had no consumers. */
+  get $firstConsumerJoin(): Source<Consumer> {
     return Source.from(
-      (this._events.$firstConsumerJoin ??= new Stream<Consumer<VALUE>>({
+      (this._events.$firstConsumerJoin ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$firstConsumerJoin = undefined),
       })),
     );
   }
-  /** Emits the last {@link Consumer} to leave when the stream becomes empty. */
-  get $lastConsumerLeft(): Source<Consumer<VALUE>> {
+  /** Yields the last {@link Consumer} to leave when the stream becomes empty. */
+  get $lastConsumerLeft(): Source<Consumer> {
     return Source.from(
-      (this._events.$lastConsumerLeft ??= new Stream<Consumer<VALUE>>({
+      (this._events.$lastConsumerLeft ??= new Stream<Consumer>({
         lastConsumerLeft: () => (this._events.$lastConsumerLeft = undefined),
       })),
     );
   }
-  /** Emits `void` when the stream enters the drain state. */
+  /** Yields `void` when the stream enters the drain state. */
   get $drain(): Source<void> {
     return Source.from(
       (this._events.$drain ??= new Stream<void>({
@@ -166,7 +135,7 @@ export class Stream<VALUE>
     );
   }
   /**
-   * Emits the {@link TerminateReason} when the stream terminates.
+   * Yields the {@link TerminateReason} when the stream terminates.
    * Late {@link Consumer}s created receive the reason immediately if already terminated.
    */
   get $terminate(): Source<TerminateReason> {
@@ -175,7 +144,8 @@ export class Stream<VALUE>
         lastConsumerLeft: () => (this._events.$terminate = undefined),
         consumerJoin: (s, c) => {
           if (this._status === "abort" || this._status === "complete") {
-            c.push(this._status).next();
+            c["_push"](this._status);
+            c.next();
             c.terminate(this._status);
             s.terminate(this._status);
           }
@@ -190,30 +160,12 @@ export class Stream<VALUE>
    * @param value
    */
   push(value: VALUE): this {
-    this.pulling = false;
+    this._pulling = false;
     this._options.push?.(this, value);
     this._events.$push?.push(value);
     this._consumerSet.push(value);
     return this;
   }
-  /**This is for inline values to push
-   *
-   * @param values
-   */
-  pushMany(...values: VALUE[]): this {
-    return this.pushBatch(values);
-  }
-  /**This is for pushing a big set of values
-   *
-   * @param values
-   */
-  pushBatch(values: VALUE[]): this {
-    for (let i = 0; i < values.length; i++) {
-      this.push(values[i]);
-    }
-    return this;
-  }
-
   /**
    * create a new consumer for this stream.
    * Fires `firstConsumerJoin` and `consumerJoin` lifecycle hooks.
@@ -224,56 +176,21 @@ export class Stream<VALUE>
    */
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     this._requests++;
 
     const { next, terminate, ...rest } = options ?? {};
 
-    const consumerOptions: Consumer.Options<VALUE> = {
+    const consumerOptions: Consumer.Options = {
       ...rest,
       next: (consumer) => {
-        if (!this.pulling) {
-          this.pulling = true;
-          this._options.fastestConsumerNext?.(this, consumer);
-          this._events.$fastestConsumerNext?.push(consumer);
-        }
-
-        this._requests--;
-
-        if (this._requests <= 0) {
-          this._requests = this._consumerSet.size;
-          this._lastRequestConsumer = undefined;
-          this._options.slowestConsumerNext?.(this, consumer);
-          this._events.$slowestConsumerNext?.push(consumer);
-        } else {
-          this._lastRequestConsumer = consumer;
-        }
-
+        this._consumerNext(consumer);
         next?.(consumer);
       },
 
       terminate: (consumer, reason) => {
-        if (this._consumerSet.delete(consumer)) {
-          this._requests--;
-          if (this._requests <= 0 && this._lastRequestConsumer) {
-            this._requests = this._consumerSet.size;
-            const lastRequestConsumer = this._lastRequestConsumer;
-            this._lastRequestConsumer = undefined;
-            this._options.slowestConsumerNext?.(this, lastRequestConsumer);
-            this._events.$slowestConsumerNext?.push(lastRequestConsumer);
-          }
-
-          this._options.consumerLeft?.(this, consumer);
-          this._events.$consumerLeft?.push(consumer);
-
-          if (!this._consumerSet.size) {
-            this._options.lastConsumerLeft?.(this, consumer);
-            this._events.$lastConsumerLeft?.push(consumer);
-            if (this._status === "drain") this.terminate("complete");
-          }
-        }
-
+        this._consumerTerminate(consumer);
         terminate?.(consumer, reason);
       },
     };
@@ -293,6 +210,45 @@ export class Stream<VALUE>
     this._events.$consumerJoin?.push(consumer);
 
     return consumer;
+  }
+  private _consumerNext(consumer: Consumer) {
+    if (!this._pulling) {
+      this._pulling = true;
+      this._options.fastestConsumerNext?.(this, consumer);
+      this._events.$fastestConsumerNext?.push(consumer);
+    }
+
+    this._requests--;
+
+    if (this._requests <= 0) {
+      this._requests = this._consumerSet.size;
+      this._lastRequestConsumer = undefined;
+      this._options.slowestConsumerNext?.(this, consumer);
+      this._events.$slowestConsumerNext?.push(consumer);
+    } else {
+      this._lastRequestConsumer = consumer;
+    }
+  }
+  private _consumerTerminate(consumer: Consumer) {
+    if (this._consumerSet.delete(consumer)) {
+      this._requests--;
+      if (this._requests <= 0 && this._lastRequestConsumer) {
+        this._requests = this._consumerSet.size;
+        const lastRequestConsumer = this._lastRequestConsumer;
+        this._lastRequestConsumer = undefined;
+        this._options.slowestConsumerNext?.(this, lastRequestConsumer);
+        this._events.$slowestConsumerNext?.push(lastRequestConsumer);
+      }
+
+      this._options.consumerLeft?.(this, consumer);
+      this._events.$consumerLeft?.push(consumer);
+
+      if (!this._consumerSet.size) {
+        this._options.lastConsumerLeft?.(this, consumer);
+        this._events.$lastConsumerLeft?.push(consumer);
+        if (this._status === "drain") this.terminate("complete");
+      }
+    }
   }
   /**
    * Terminates the stream.
@@ -338,7 +294,7 @@ export class Stream<VALUE>
 
   /**
    * Creates a `Stream` that pulls from a {@link Consumable} source.
-   * Bridges unicast sources into a multicast `Stream`, pulling from the source
+   * Bridges unicast sources into a multicast `Stream`, _pulling from the source
    * is triggered by the faster or slow consumer and all consumers will get the value,
    * so slower ones will buffer the value and consume it at their own pace.
    *
@@ -358,7 +314,7 @@ export class Stream<VALUE>
       ...rest
     } = options ?? {};
 
-    let consumableConsumer: Consumer<VALUE>;
+    let consumableConsumer: Consumer;
 
     return new Stream({
       ...rest,
@@ -395,38 +351,23 @@ export class Stream<VALUE>
 }
 
 export namespace Stream {
-  export type AnyStream = Stream<any>;
-  export type Status = "active" | "drain" | TerminateReason;
-
   export interface Options<VALUE> {
     name?: string;
     consumerSetFactory?: () => ConsumerSet<VALUE>;
     consumerFactory?: (
       handler: Consumer.Handler<VALUE>,
-      options?: Consumer.Options<VALUE>,
-    ) => Consumer<VALUE>;
+      options?: Consumer.Options,
+    ) => Consumer;
     init?: (
       stream: Stream<VALUE>,
     ) => undefined | ((reason: TerminateReason) => void);
     push?: (stream: Stream<VALUE>, value: VALUE) => void;
-    fastestConsumerNext?: (
-      stream: Stream<VALUE>,
-      consumer: Consumer<VALUE>,
-    ) => void;
-    slowestConsumerNext?: (
-      stream: Stream<VALUE>,
-      consumer: Consumer<VALUE>,
-    ) => void;
-    consumerJoin?: (stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void;
-    consumerLeft?: (stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void;
-    firstConsumerJoin?: (
-      stream: Stream<VALUE>,
-      consumer: Consumer<VALUE>,
-    ) => void;
-    lastConsumerLeft?: (
-      stream: Stream<VALUE>,
-      consumer: Consumer<VALUE>,
-    ) => void;
+    fastestConsumerNext?: (stream: Stream<VALUE>, consumer: Consumer) => void;
+    slowestConsumerNext?: (stream: Stream<VALUE>, consumer: Consumer) => void;
+    consumerJoin?: (stream: Stream<VALUE>, consumer: Consumer) => void;
+    consumerLeft?: (stream: Stream<VALUE>, consumer: Consumer) => void;
+    firstConsumerJoin?: (stream: Stream<VALUE>, consumer: Consumer) => void;
+    lastConsumerLeft?: (stream: Stream<VALUE>, consumer: Consumer) => void;
     drain?: (stream: Stream<VALUE>) => void;
     terminate?: (stream: Stream<VALUE>, reason: TerminateReason) => void;
   }
@@ -437,12 +378,12 @@ export namespace Stream {
 
   export type Events<VALUE> = {
     $push?: Stream<VALUE>;
-    $fastestConsumerNext?: Stream<Consumer<VALUE>>;
-    $slowestConsumerNext?: Stream<Consumer<VALUE>>;
-    $consumerJoin?: Stream<Consumer<VALUE>>;
-    $consumerLeft?: Stream<Consumer<VALUE>>;
-    $firstConsumerJoin?: Stream<Consumer<VALUE>>;
-    $lastConsumerLeft?: Stream<Consumer<VALUE>>;
+    $fastestConsumerNext?: Stream<Consumer>;
+    $slowestConsumerNext?: Stream<Consumer>;
+    $consumerJoin?: Stream<Consumer>;
+    $consumerLeft?: Stream<Consumer>;
+    $firstConsumerJoin?: Stream<Consumer>;
+    $lastConsumerLeft?: Stream<Consumer>;
     $drain?: Stream<void>;
     $terminate?: Stream<TerminateReason>;
   };

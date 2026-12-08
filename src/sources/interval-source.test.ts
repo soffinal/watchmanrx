@@ -4,7 +4,7 @@ import { take } from "../transformers/take";
 import { listen } from "../transformers/listen";
 
 describe("intervalSource", () => {
-  it("emits incrementing counter values", async () => {
+  it("yields incrementing counter values", async () => {
     const results: number[] = [];
     await new Promise<void>((done) => {
       intervalSource(20)
@@ -19,7 +19,7 @@ describe("intervalSource", () => {
     expect(results).toEqual([0, 1, 2]);
   });
 
-  it("emits at roughly the correct interval", async () => {
+  it("yields at roughly the correct interval", async () => {
     const timestamps: number[] = [];
     const start = Date.now();
     await new Promise<void>((done) => {
@@ -35,7 +35,7 @@ describe("intervalSource", () => {
     expect(timestamps[1] - timestamps[0]).toBeGreaterThanOrEqual(40);
   });
 
-  it("stops emitting after consumer terminates", async () => {
+  it("stops yielding after consumer terminates", async () => {
     const results: number[] = [];
     await new Promise<void>((done) => {
       intervalSource(20)

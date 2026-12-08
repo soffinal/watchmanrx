@@ -3,7 +3,7 @@ import { Signal } from "./signal";
 import { listen } from "../transformers/listen";
 
 describe("Signal", () => {
-  it("emits the pushed value then terminates", () => {
+  it("yields the pushed value then terminates", () => {
     const signal = new Signal<string>();
     const results: string[] = [];
     signal

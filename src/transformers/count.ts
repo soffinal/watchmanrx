@@ -3,25 +3,23 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 
 /**
- * Emits the running count of each value received.
- * all aggregate transformers like this one emit each step,
+ * Yields the running count of each value received.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe `last()` transformer after it.
  *
  * @example
  * valuesSource('a','b','c').pipe(count()).pipe(last()).pipe(listen(console.log)); // 3
  */
-export class Count<
-  INPUT extends Consumable.AnyConsumable,
-> extends Source<number> {
+export class Count<INPUT extends Consumable> extends Source<number> {
   constructor(private $input: INPUT) {
     super();
   }
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number> | undefined,
-  ): Consumer<number> {
+    options?: Consumer.Options,
+  ): Consumer {
     let count = 0;
 
     return this.$input.consume((c, v) => {
@@ -31,14 +29,14 @@ export class Count<
 }
 
 /**
- * Emits the running count of each value received.
- * all aggregate transformers like this one emit each step,
+ * Yields the running count of each value received.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe `last()` transformer after it
  *
  * @example
  * valuesSource('a','b','c').pipe(count()).pipe(last()).pipe(listen(console.log)); // 3
  */
-export function count<INPUT extends Consumable.AnyConsumable>() {
+export function count<INPUT extends Consumable>() {
   return ($input: INPUT) => new Count($input);
 }

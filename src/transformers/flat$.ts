@@ -11,7 +11,7 @@ import { isConsumable, ValueOfConsumable } from "../core/types";
  * valuesSource(valuesSource(1,2), valuesSource(3,4)).pipe(flat$()).pipe(listen(console.log)); // 1,2,3,4
  */
 export class Flat$<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   DEPTH extends number = 1,
   VALUE extends ValueOfConsumable<INPUT, DEPTH> = ValueOfConsumable<
     INPUT,
@@ -34,8 +34,8 @@ export class Flat$<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -56,7 +56,7 @@ export class Flat$<
         if (isConsumable<VALUE>(v)) {
           v$ = v.consume(
             (_, v) => {
-              output$.push(v);
+              output$["_push"](v);
             },
             {
               terminate: () => {
@@ -67,12 +67,12 @@ export class Flat$<
           );
           v$.next();
         } else {
-          output$.push(v);
+          output$["_push"](v);
         }
       },
       { terminate: (_, r) => output$.terminate(r) },
     );
-    let v$: Consumer<any> = input$;
+    let v$: Consumer = input$;
 
     return output$;
   }
@@ -88,9 +88,8 @@ export class Flat$<
  * valuesSource(valuesSource(1,2), valuesSource(3,4)).pipe(flat$()).pipe(listen(console.log)); // 1,2,3,4
  */
 
-export function flat$<
-  INPUT extends Consumable.AnyConsumable,
-  DEPTH extends number = 1,
->(depth = 1 as DEPTH) {
+export function flat$<INPUT extends Consumable, DEPTH extends number = 1>(
+  depth = 1 as DEPTH,
+) {
   return ($input: INPUT) => new Flat$($input, depth);
 }

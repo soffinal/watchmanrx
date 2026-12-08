@@ -5,7 +5,7 @@ import { listen } from "./listen";
 import { Stream } from "../core/stream";
 
 describe("takeUntil", () => {
-  it("takes values until notifier emits", () => {
+  it("takes values until notifier yields", () => {
     const notifier = new Stream<void>();
     const source = new Stream<number>();
     const results: number[] = [];
@@ -33,7 +33,7 @@ describe("takeUntil", () => {
     expect(results).toEqual([1]);
   });
 
-  it("emits all values if notifier never fires", () => {
+  it("yields all values if notifier never fires", () => {
     const notifier = new Stream<void>();
     const results: number[] = [];
     valuesSource(1, 2, 3)

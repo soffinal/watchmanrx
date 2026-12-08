@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `Replayable`
  *
- * Emits a single value after `ms` milliseconds via `setTimeout`, then completes.
+ * Yields a single value after `ms` milliseconds via `setTimeout`, then completes.
  *
  * @example
  * timeoutSource(1000, 'done').pipe(listen(console.log));
@@ -22,8 +22,8 @@ export class TimeoutSource<
 
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { init, ...rest } = options ?? {};
     const { ms, value } = this;
 
@@ -32,7 +32,7 @@ export class TimeoutSource<
 
       init: (consumer) => {
         const timer = setTimeout(() => {
-          consumer.push(value as VALUE);
+          consumer["_push"](value as VALUE);
           consumer.terminate("complete");
         }, ms);
 
@@ -49,10 +49,10 @@ export class TimeoutSource<
 /**
  * `Replayable`
  *
- * Emits a single value after `ms` milliseconds via `setTimeout`, then completes.
+ * Yields a single value after `ms` milliseconds via `setTimeout`, then completes.
  *
  * @param ms Delay in milliseconds.
- * @param value Optional value to emit (defaults to `undefined`).
+ * @param value Optional value to yield (defaults to `undefined`).
  *
  * @example
  * timeoutSource(1000, 'done').pipe(listen(console.log));

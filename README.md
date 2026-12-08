@@ -85,16 +85,17 @@ The fundamental unit of consumption. A `Consumer` receives values and controls i
 Generally you will not create a `Consumer` manually since you get it from a `Consumable`.
 
 ```ts
-import { Consumer } from "watchmanrx";
+import { Stream } from "watchmanrx";
 
-const consumer = new Consumer<number>((self, value) => {
+const stream = new Stream<number>();
+const consumer = stream.consume((consumer, value) => {
   console.log(value);
-  self.next(); // grant credit for the next value
+  consumer.next(); // grant credit for the next value
 });
 
 consumer.next(); // grant initial credit
-consumer.push(1); // processed immediately
-consumer.push(2); // queued, processed after handler calls next()
+stream.push(1); // processed immediately
+stream.push(2); // queued, processed after handler calls next()
 
 // drains the remaining queue at the consumer's own pace
 consumer.terminate("complete");
@@ -103,37 +104,22 @@ consumer.terminate("complete");
 consumer.terminate("abort");
 ```
 
-Beyond receiving and processing values, a `Consumer` is fully introspectable. Every internal moment is consumable as a first-class `Source` you can pipe and compose:
-
-| Event              | Yields                                             |
-| ------------------ | -------------------------------------------------- |
-| `$push`            | Every value delivered to the consumer              |
-| `$beforeConsuming` | Every value just before the handler runs           |
-| `$afterConsuming`  | Every value just after the handler calls `.next()` |
-| `$next`            | When the queue is exhausted and credit is granted  |
-| `$drain`           | When the consumer enters drain state               |
-| `$terminate`       | The termination reason                             |
-
-A property `inProcessValue` holds the value currently being handled, accessible at any point during handler execution.
-
 **Resource management** via `using` / `await using`:
 
 ```ts
 {
-  using consumer = new Consumer<number>(handler, options); // terminates with "abort" on scope exit
+  using consumer = stream.consume(handler, options); // terminates with "abort" on scope exit
 }
 {
-  await using consumer = new Consumer<number>(handler, options); // terminates with "complete" on scope exit
+  await using consumer = stream.consume(handler, options); // terminates with "complete" on scope exit
 }
 ```
-
-This makes a `Consumer` a self-contained execution unit you can monitor, trace, and build flow control around — without touching the pipeline itself.
 
 ### Source
 
 > [API Reference →](./API_REF.md#sourcevalue--abstract-class)
 
-Abstract base class for all sources, streams and transformers. Provides `.pipe()` for chaining, `.collect()` for terminal collection,`name` for tracing, and both `for await...of` and `for...of` iteration.
+Abstract base class for all sources, streams and transformers. Provides `.pipe()` for chaining,`name` for tracing, and both `for await...of` and `for...of` iteration.
 
 A `Source` must have an implementation so we provide a premade ones and they are suffixed by `Source`.
 
@@ -154,15 +140,9 @@ for await (const value of result) {
 for (const value of result) {
   console.log(value); // 30, 40, 50
 }
-
-// collect n values
-const values = await result.collect(3); // [30, 40, 50]
-
-// sync collect
-const sync = result.collect(3, { sync: true }); // [30, 40, 50]
 ```
 
-`Source.from(consumable)` wraps any `Consumable` in a `Source` proxy, giving it `.pipe()`,`collect()` and iteration without changing its behaviour. It is also used to expose a read-only view of a `Stream`.
+`Source.from(consumable)` wraps any `Consumable` in a `Source` proxy, giving it `.pipe()` and iteration without changing its behaviour. It is also used to expose a read-only view of a `Stream`.
 
 ### Stream
 
@@ -188,25 +168,21 @@ const stream = new Stream<number>();
 stream.pipe(listen((v) => console.log("A:", v)));
 stream.pipe(listen((v) => console.log("B:", v)));
 
-stream.pushMany(1, 2, 3);
+stream.push(1, 2, 3);
 stream.terminate("complete");
 
 // A cold and/or Hot stream (push and/or pull based).
 const stream2 = new Stream({
   fastestConsumerNext(self, consumer) {
     //stream2 and self are the same instance
-    self.push("hello: " + consumer.name);
-    //you can even target some consumers
-    if (consumer.name.startsWith("some name")) {
-      consumer.push("some value");
-    }
+    self.push("hello");
   },
   //and/or
   // slowestConsumerNext(stream, consumer){}
 });
 
-stream2.pipe(take(3)).pipe(toConsole());
-stream2.pipe(take(3)).pipe(toConsole());
+stream2.pipe(take(3)).pipe(listen((v) => console.log(v, ":", consumer_1)));
+stream2.pipe(take(3)).pipe(listen((v) => console.log(v, ":", consumer_2)));
 //hello: consumer_1
 //hello: consumer_1
 //hello: consumer_1
@@ -857,12 +833,12 @@ Delays each value by `ms` milliseconds using `setTimeout`. If `ms <= 0`, uses `q
 valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
 ```
 
-#### `delayOnce(ms)` — [ref](./API_REF.md#delayoncems)
+#### `tick(ms)` — [ref](./API_REF.md#delayoncems)
 
 Delays only the first value by `ms` milliseconds. All subsequent values pass through immediately.
 
 ```ts
-valuesSource(1, 2, 3).pipe(delayOnce(500)).pipe(listen(console.log)); // 1 delayed, 2 and 3 immediate
+valuesSource(1, 2, 3).pipe(tick(500)).pipe(listen(console.log)); // 1 delayed, 2 and 3 immediate
 ```
 
 #### `pace(ms)` — [ref](./API_REF.md#pacems)
@@ -1039,12 +1015,56 @@ Logs each value to the console with an optional label prefix, then passes it thr
 valuesSource(1, 2, 3).pipe(print("val:")).pipe(listen()); // val: 1, val: 2, val: 3
 ```
 
-#### `toConsole(label?)` — [ref](./API_REF.md#toconsolelabel)
+#### `console(label?)` — [ref](./API_REF.md#toconsolelabel)
 
 Prints each value to the console and eagerly drains the stream via `pump()`.
 
 ```ts
-valuesSource(1, 2, 3).pipe(toConsole("result:")); // result: 1, result: 2, result: 3
+valuesSource(1, 2, 3).pipe(console("result:")); // result: 1, result: 2, result: 3
+```
+
+### Sink
+
+#### `collect()` — [ref](./API_REF.md#collect)
+
+break the pipeline by returning a promise of the first value yielded.
+use with aggregate transformers to collect all or part of the stream.
+
+```ts
+const value = await valuesSource(1, 2, 3).pipe(collect()); // 1
+//or
+const value = await valuesSource(1, 2, 3).pipe(last()).pipe(collect()); // 3
+//or
+const total = await valuesSource(1, 2, 3)
+  .pipe(sum())
+  .pipe(last())
+  .pipe(collect()); // 6
+//or
+const array = await valuesSource(1, 2, 3)
+  .pipe(scanArray())
+  .pipe(last())
+  .pipe(collect()); // [1,2,3]
+```
+
+#### `collectSync()` — [ref](./API_REF.md#collectsync)
+
+break the pipeline by returning the first value yielded synchronously.
+use with aggregate transformers to collect all or part of the stream.
+
+```ts
+const value = valuesSource(1, 2, 3).pipe(collectSync()); // 1
+//or
+const value = valuesSource(1, 2, 3).pipe(last()).pipe(collectSync()); // 3
+//or
+const total = valuesSource(1, 2, 3)
+  .pipe(sum())
+  .pipe(last())
+  .pipe(collectSync()); // 6
+//or
+const array = valuesSource(1, 2, 3)
+  .pipe(scanArray())
+  .pipe(last())
+  .pipe(collectSync()); // [1,2,3]
 ```
 
 ## Protocol

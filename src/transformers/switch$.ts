@@ -22,7 +22,7 @@ import { valuesSource } from "../sources/values-source";
     stream.push(inner2);
  */
 export class Switch$<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT, 1> = ValueOfConsumable<INPUT, 1>,
 > extends Source<VALUE> {
   constructor(private $input: INPUT) {
@@ -30,11 +30,11 @@ export class Switch$<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { init, next, terminate, ...rest } = options ?? {};
     const { $input } = this;
-    let current$: Consumer<VALUE> | null = null;
+    let current$: Consumer | null = null;
 
     const output$ = new Consumer(handler, {
       ...rest,
@@ -46,12 +46,12 @@ export class Switch$<
               current$ = null;
 
               if (!isConsumable<VALUE>(v)) {
-                if (output$.credit) output$.push(v);
+                if (output$.credit) output$["_push"](v);
                 c.next();
                 return;
               }
 
-              current$ = v.consume((_, v) => output$.push(v));
+              current$ = v.consume((_, v) => output$["_push"](v));
               if (output$.credit) current$.next();
               c.next();
             },
@@ -101,6 +101,6 @@ export class Switch$<
     stream.push(3);
     stream.push(inner2);
  */
-export function switch$<INPUT extends Consumable.AnyConsumable>() {
+export function switch$<INPUT extends Consumable>() {
   return ($input: INPUT) => new Switch$($input);
 }

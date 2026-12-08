@@ -11,7 +11,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1,2,3).pipe(context({ count: 0 })).pipe(tap(v => v.context.count++)).pipe(listen());
  */
 export class Context<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   CTX,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<Context.Value<VALUE, CTX>> {
@@ -24,8 +24,8 @@ export class Context<
 
   override consume(
     handler: Consumer.Handler<Context.Value<VALUE, CTX>>,
-    options?: Consumer.Options<Context.Value<VALUE, CTX>> | undefined,
-  ): Consumer<Context.Value<VALUE, CTX>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { context } = this;
     return this.$input.consume(
       (c, value) => handler(c, { value, context }),
@@ -47,8 +47,6 @@ export namespace Context {
  * @example
  * valuesSource(1,2,3).pipe(context({ count: 0 })).pipe(tap(v => v.context.count++)).pipe(listen());
  */
-export function context<INPUT extends Consumable.AnyConsumable, CTX>(
-  context: CTX,
-) {
+export function context<INPUT extends Consumable, CTX>(context: CTX) {
   return ($input: INPUT) => new Context($input, context);
 }

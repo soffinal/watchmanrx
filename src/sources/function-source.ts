@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `Replayable`
  *
- * Calls `fn` once, emit the result then completes.
+ * Calls `fn` once, yield the result then completes.
  *
  * @example
  * functionSource(() => Math.random()).pipe(listen(console.log));
@@ -16,8 +16,8 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, ...rest } = options ?? {};
     const { fn } = this;
 
@@ -29,7 +29,7 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
       {
         ...rest,
         next(c) {
-          c.push(fn());
+          c["_push"](fn());
           next?.(c);
         },
       },
@@ -39,9 +39,9 @@ export class FunctionSource<VALUE> extends Source<VALUE> {
 /**
  * `Replayable`
  *
- * Calls `fn` once, emit the result then completes.
+ * Calls `fn` once, yield the result then completes.
  *
- * @param fn Function called once to produce the emitted value.
+ * @param fn Function called once to produce the yielded value.
  *
  * @example
  * functionSource(() => Math.random()).pipe(listen(console.log));

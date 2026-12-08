@@ -4,7 +4,7 @@ import { listen } from "./listen";
 import { Stream } from "../core/stream";
 
 describe("gate", () => {
-  it("opens when control emits true", () => {
+  it("opens when control yields true", () => {
     const source = new Stream<number>();
     const control = new Stream<boolean>();
     const results: number[] = [];
@@ -18,7 +18,7 @@ describe("gate", () => {
     expect(results).toEqual([1, 2]);
   });
 
-  it("closes when control emits false", () => {
+  it("closes when control yields false", () => {
     const source = new Stream<number>();
     const control = new Stream<boolean>();
     const results: number[] = [];

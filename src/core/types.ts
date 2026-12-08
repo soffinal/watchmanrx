@@ -18,7 +18,7 @@ export function isConsumable<T>(object: unknown): object is Consumable<T> {
 export type Empty = typeof EMPTY;
 export type EmptyFunctions = typeof EMPTY_FUNCTION;
 export type EmptyThisFunctions = typeof EMPTY_THIS_FUNCTION;
-
+export type Status = "active" | "drain" | TerminateReason;
 /**
  * A typed error wrapper that carries a value instead of a message string.
  * Used as the error channel in pipelines — errors are just values.
@@ -46,7 +46,11 @@ export type SizedArray<
   VALUE,
   SIZE extends number = 2,
   ARR extends Array<VALUE> = [],
-> = ARR["length"] extends SIZE ? ARR : SizedArray<VALUE, SIZE, [...ARR, VALUE]>;
+> = ARR["length"] extends 19
+  ? Array<VALUE>
+  : ARR["length"] extends SIZE
+    ? ARR
+    : SizedArray<VALUE, SIZE, [...ARR, VALUE]>;
 /** Extracts the value types from a tuple of `Consumable`s. */
 export type ZipedArray<T extends Consumable<any>[]> = [
   ...{ [K in keyof T]: ValueOfConsumable<T[K]> },

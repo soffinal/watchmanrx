@@ -5,15 +5,15 @@ import { last } from "./last";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Accumulates all values into a growing array and emits the array reference after each push.
- * The same array instance is mutated and emitted each time for performance.
- * Use with {@link last} to get the final collected array.
+ * Accumulates all values into a growing array and yields the array reference after each push.
+ * The same array instance is mutated and yielded each time for performance.
+ * Use with {@link last} to get the final collected array or an ampty array if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
  */
-class ScanArray<
-  INPUT extends Consumable.AnyConsumable,
+export class ScanArray<
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE[]> {
   constructor(private $input: INPUT) {
@@ -21,8 +21,8 @@ class ScanArray<
   }
   override consume(
     handler: Consumer.Handler<VALUE[]>,
-    options?: Consumer.Options<VALUE[]> | undefined,
-  ): Consumer<VALUE[]> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     let array = new Array<VALUE>();
 
@@ -34,7 +34,7 @@ class ScanArray<
       {
         ...rest,
         terminate(c, r) {
-          (array as any) = null;
+          if (!array.length) handler(c, array);
           terminate?.(c, r);
         },
       },
@@ -43,13 +43,13 @@ class ScanArray<
 }
 
 /**
- * Accumulates all values into a growing array and emits the array reference after each push.
- * The same array instance is mutated and emitted each time for performance.
- * Use with {@link last} to get the final collected array.
+ * Accumulates all values into a growing array and yields the array reference after each push.
+ * The same array instance is mutated and yielded each time for performance.
+ * Use with {@link last} to get the final collected array or an ampty array if the source has no value.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
  */
-export function scanArray<INPUT extends Consumable.AnyConsumable>() {
+export function scanArray<INPUT extends Consumable>() {
   return ($input: INPUT) => new ScanArray($input);
 }

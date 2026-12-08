@@ -4,7 +4,7 @@ import { abortSignalSource } from "./abort-signal-source";
 import { listen } from "../transformers/listen";
 
 describe("abortSignalSource", () => {
-  it("emit when abort signal abort", () => {
+  it("yield when abort signal abort", () => {
     const controller = new AbortController();
     const fn = mock(() => {});
     abortSignalSource(controller.signal).pipe(listen(fn));
@@ -12,7 +12,7 @@ describe("abortSignalSource", () => {
     expect(fn).toHaveBeenCalled();
   });
 
-  it("emit immediately when abort signal is already abort", () => {
+  it("yield immediately when abort signal is already abort", () => {
     const controller = new AbortController();
     const fn = mock(() => {});
     controller.abort();

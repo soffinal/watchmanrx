@@ -12,15 +12,18 @@ import { ValueOfConsumable } from "../core/types";
  * source.pipe(passive()).pipe(listen(console.log));
  */
 export class Passive<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(readonly $input: INPUT) {
     super();
   }
-  consume(handler: Consumer.Handler<VALUE>, options?: Consumer.Options<VALUE>): Consumer<VALUE> {
+  consume(
+    handler: Consumer.Handler<VALUE>,
+    options?: Consumer.Options,
+  ): Consumer {
     const input$ = this.$input.consume(handler, options);
-    input$.setOption("next", options?.next);
+    input$["_options"]["next"] = options?.next;
     return input$;
   }
 }
@@ -33,6 +36,6 @@ export class Passive<
  * @example
  * source.pipe(passive()).pipe(listen(console.log));
  */
-export function passive<INPUT extends Consumable.AnyConsumable>() {
+export function passive<INPUT extends Consumable>() {
   return ($input: INPUT) => new Passive($input);
 }

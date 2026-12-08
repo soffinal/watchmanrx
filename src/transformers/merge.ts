@@ -5,7 +5,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the primary input (`$input`) terminates.
  *
  * @example
@@ -14,8 +14,8 @@ import { ValueOfConsumable } from "../core/types";
  * s1.pipe(merge(s2)).pipe(listen(console.log));
  */
 export class Merge<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
+  INPUT extends Consumable,
+  OTHERS extends Consumable[],
   VALUE extends ValueOfConsumable<INPUT> | ValueOfConsumable<OTHERS[number]> =
     | ValueOfConsumable<INPUT>
     | ValueOfConsumable<OTHERS[number]>,
@@ -31,8 +31,8 @@ export class Merge<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -59,7 +59,7 @@ export class Merge<
         consumer: $input.consume(
           (_, v) => {
             entry.pending = false;
-            output$.push(v);
+            output$["_push"](v);
           },
           index === 0
             ? {
@@ -79,7 +79,7 @@ export class Merge<
 }
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the primary input (`$input`) terminates.
  *
  * @param others Additional streams to merge with the input.
@@ -89,9 +89,8 @@ export class Merge<
  * const s2 = intervalSource(700).pipe(map(() => 'B'));
  * s1.pipe(merge(s2)).pipe(listen(console.log));
  */
-export function merge<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends Consumable.AnyConsumable[],
->(...others: OTHERS) {
+export function merge<INPUT extends Consumable, OTHERS extends Consumable[]>(
+  ...others: OTHERS
+) {
   return ($input: INPUT) => new Merge($input, others);
 }

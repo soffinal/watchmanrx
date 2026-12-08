@@ -5,7 +5,7 @@ import { listen } from "./listen";
 import { last } from "./last";
 
 describe("scan", () => {
-  it("emits running accumulator after each value", () => {
+  it("yields running accumulator after each value", () => {
     const results: number[] = [];
     valuesSource(1, 2, 3, 4)
       .pipe(scan(0, (acc, v) => acc + v))
@@ -29,7 +29,7 @@ describe("scan", () => {
     expect(results).toEqual(["a", "ab", "abc"]);
   });
 
-  it("emits one value per input value", () => {
+  it("yields one value per input value", () => {
     const results: number[] = [];
     valuesSource(5)
       .pipe(scan(0, (acc, v) => acc + v))

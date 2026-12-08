@@ -301,7 +301,7 @@ In most reactive libraries, errors are a first-class concept. Every operator has
 
 The problem: most of your code doesn't throw. You're paying the cost of error-awareness on every single value, in every single operator, for a case that might never happen.
 
-My answer: errors are just values. The core doesn't know what an `Error` is. If you want error handling, you add a transformer that wraps your pipeline in a try/catch and emits `Error<thrown>` as a value when something throws.
+My answer: errors are just values. The core doesn't know what an `Error` is. If you want error handling, you add a transformer that wraps your pipeline in a try/catch and yields `Error<thrown>` as a value when something throws.
 
 ```typescript
 valuesSource(1, 2, 3)
@@ -317,7 +317,7 @@ valuesSource(1, 2, 3)
 // 1, Error('something went wrong'), 3
 ```
 
-The `safe` transformer catches the throw and emits it as a typed value. Downstream, you can filter it out, log it, retry — whatever you need. The core never saw it.
+The `safe` transformer catches the throw and yields it as a typed value. Downstream, you can filter it out, log it, retry — whatever you need. The core never saw it.
 
 ### The Async Problem
 
@@ -341,7 +341,7 @@ generatorSource(function* () {
 
 The consumer's queue is unbounded by default. I get asked about this a lot.
 
-My answer: the queue is bounded by transformers, not by configuration. If you want to drop values when a consumer is too slow, you add a transformer that does that. If you want to emit the last N values to late subscribers, you add `latest(n)`. If you want non-overlapping chunks, you add `batch(size)`.
+My answer: the queue is bounded by transformers, not by configuration. If you want to drop values when a consumer is too slow, you add a transformer that does that. If you want to yield the last N values to late subscribers, you add `latest(n)`. If you want non-overlapping chunks, you add `batch(size)`.
 
 ```typescript
 // Late subscriber gets the last 3 values immediately, then live values
@@ -404,7 +404,7 @@ $source
 
 ### `zip.$rest` — Unmatched Values on Termination
 
-`zip` pairs values from multiple sources into tuples, emitting only when all inputs have contributed. If the source terminates with unmatched buffered values, they're available on `$rest`:
+`zip` pairs values from multiple sources into tuples, yielding only when all inputs have contributed. If the source terminates with unmatched buffered values, they're available on `$rest`:
 
 ```typescript
 const $z = s1.pipe(zip($s2));
@@ -416,8 +416,8 @@ $z.pipe(listen(console.log)); // [s1val, s2val] tuples
 
 These three cover different combination needs:
 
-- `zip` — waits for all inputs to have a new value, emits a tuple. Strict pairing.
-- `combine` — emits on any input using the last known value (or `EMPTY`) for the others. No waiting.
+- `zip` — waits for all inputs to have a new value, yields a tuple. Strict pairing.
+- `combine` — yields on any input using the last known value (or `EMPTY`) for the others. No waiting.
 - `combineLatest` — not a separate operator. You get it by piping `latest(1)` to each input before `zip`:
 
 ```typescript
@@ -519,7 +519,7 @@ valuesSource(1, 2, 3).pipe(delay(0)).pipe(listen(console.log)); // deferred via 
 
 ### `State.value` vs `State.push`
 
-`State` has both a `.value` setter and an inherited `.push()` method. They behave differently intentionally: setting `.value` updates the stored value and pushes to consumers. Calling `.push()` directly notifies consumers without updating `.value`. This lets you emit transient events on a state stream without changing what `.value` returns:
+`State` has both a `.value` setter and an inherited `.push()` method. They behave differently intentionally: setting `.value` updates the stored value and pushes to consumers. Calling `.push()` directly notifies consumers without updating `.value`. This lets you yield transient events on a state stream without changing what `.value` returns:
 
 ```typescript
 const $status = state<string>("idle");
@@ -561,9 +561,9 @@ The fix is to register all consumers before any of them calls `next()`, or to us
 
 ## Aggregation: Decoupled From Collection
 
-One more design decision worth explaining: aggregation operators emit running values, not final values.
+One more design decision worth explaining: aggregation operators yield running values, not final values.
 
-`sum`, `max`, `min`, `count`, `scan` — they all emit after every input value. To get the final result, you pipe `last()` after them.
+`sum`, `max`, `min`, `count`, `scan` — they all yield after every input value. To get the final result, you pipe `last()` after them.
 
 ```typescript
 valuesSource(1, 2, 3, 4, 5)
@@ -634,9 +634,9 @@ This is the operator behind "cancel the previous search request when a new one c
 
 These three operators all take multiple sources and combine them, but they have very different semantics.
 
-### `merge` — emit from all, terminate with the primary
+### `merge` — yield from all, terminate with the primary
 
-`merge` subscribes to all inputs and emits values from whichever fires first. The important detail: **it terminates when the primary input (the one you piped from) terminates**, not when all inputs terminate.
+`merge` subscribes to all inputs and yields values from whichever fires first. The important detail: **it terminates when the primary input (the one you piped from) terminates**, not when all inputs terminate.
 
 ```typescript
 const $s1 = new Stream<string>();
@@ -654,31 +654,31 @@ If you want the pipeline to survive until all inputs terminate, you need a diffe
 
 ### `zip` — strict pairing into tuples
 
-`zip` waits until every input has contributed one new value, then emits a tuple. It's strict: if `s1` emits three times before `s2` emits once, the first two values from `s1` are buffered and waiting.
+`zip` waits until every input has contributed one new value, then yields a tuple. It's strict: if `s1` yields three times before `s2` yields once, the first two values from `s1` are buffered and waiting.
 
 ```typescript
 $s1.pipe(zip($s2)).pipe(listen(console.log));
 $s1.push(1); // buffered, waiting for s2
-$s2.push("a"); // emits [1, 'a']
+$s2.push("a"); // yields [1, 'a']
 $s1.push(2); // buffered
 $s1.push(3); // buffered
-$s2.push("b"); // emits [2, 'b']
+$s2.push("b"); // yields [2, 'b']
 ```
 
-### `combine` — emit on any input, use last known for others
+### `combine` — yield on any input, use last known for others
 
-`combine` emits every time any input emits. For inputs that haven't emitted yet, it uses the `EMPTY` sentinel. For inputs that have emitted before, it uses their last known value.
+`combine` yields every time any input yields. For inputs that haven't yielded yet, it uses the `EMPTY` sentinel. For inputs that have yielded before, it uses their last known value.
 
 ```typescript
 $s1.pipe(combine($s2)).pipe(listen(console.log));
-$s1.push(1); // emits [1, EMPTY]  — s2 hasn't emitted yet
-$s2.push("a"); // emits [1, 'a']   — uses last known s1 value
-$s1.push(2); // emits [2, 'a']   — uses last known s2 value
+$s1.push(1); // yields [1, EMPTY]  — s2 hasn't yielded yet
+$s2.push("a"); // yields [1, 'a']   — uses last known s1 value
+$s1.push(2); // yields [2, 'a']   — uses last known s2 value
 ```
 
 ### `combineLatest` — compose it yourself
 
-There is no separate `combineLatest` operator. You build it by piping `latest(1)` to each input before `zip`. This gives you the same semantics — emit when any input emits, using the most recent value from each — but you compose it from primitives:
+There is no separate `combineLatest` operator. You build it by piping `latest(1)` to each input before `zip`. This gives you the same semantics — yield when any input yields, using the most recent value from each — but you compose it from primitives:
 
 ```typescript
 $s1
@@ -746,7 +746,7 @@ Use `debounce` when you want to react to the _end_ of a burst of activity.
 
 ### `pace` — enforce a minimum gap between emissions
 
-`pace` ensures at least `ms` milliseconds pass between each emitted value. Unlike `debounce`, it doesn't suppress values — it schedules them. The first value always fires immediately. If the next value arrives before the interval has elapsed, it waits. If it arrives _after_ the interval has already elapsed, it fires immediately — no artificial delay is added.
+`pace` ensures at least `ms` milliseconds pass between each yielded value. Unlike `debounce`, it doesn't suppress values — it schedules them. The first value always fires immediately. If the next value arrives before the interval has elapsed, it waits. If it arrives _after_ the interval has already elapsed, it fires immediately — no artificial delay is added.
 
 This is what distinguishes `pace` from `delay`. `delay` always adds a fixed offset to every value, regardless of when it arrived. `pace` only delays when the source is faster than the interval — if the source is already slow enough, values pass through without any delay at all.
 
@@ -763,9 +763,9 @@ Use `pace` when you want to _spread out_ a fast stream without losing values, an
 
 The library uses a special symbol called `EMPTY` (defined as `Symbol.for('empty')`) to represent the absence of a value. You'll encounter it in two places.
 
-First, in `combine`: when an input hasn't emitted yet, its slot in the tuple is `EMPTY` rather than `undefined`. This is intentional — `undefined` is a valid value that a stream might emit. `EMPTY` is unambiguous.
+First, in `combine`: when an input hasn't yielded yet, its slot in the tuple is `EMPTY` rather than `undefined`. This is intentional — `undefined` is a valid value that a stream might yield. `EMPTY` is unambiguous.
 
-Second, in `first` and `last`: if the stream completes without emitting any values, or if it aborts, these operators emit `EMPTY` rather than nothing. This means your downstream handler always gets called — you just check whether the value is `EMPTY`:
+Second, in `first` and `last`: if the stream completes without yielding any values, or if it aborts, these operators yield `EMPTY` rather than nothing. This means your downstream handler always gets called — you just check whether the value is `EMPTY`:
 
 ```typescript
 valuesSource() // empty stream
@@ -778,7 +778,7 @@ valuesSource() // empty stream
   );
 ```
 
-Similarly, `last` emits `EMPTY` on abort (not on complete with no values — that also emits `EMPTY`, but the distinction matters: abort means the stream was cut short, complete means it finished naturally with nothing to emit).
+Similarly, `last` yields `EMPTY` on abort (not on complete with no values — that also yields `EMPTY`, but the distinction matters: abort means the stream was cut short, complete means it finished naturally with nothing to yield).
 
 ---
 
@@ -792,7 +792,7 @@ valuesSource(1, -1, 3, 4)
   .pipe(listen(console.log)); // false — terminates after seeing -1, never processes 3 or 4
 ```
 
-For an empty stream, `every` emits `true` — vacuous truth, consistent with how `Array.every` behaves.
+For an empty stream, `every` yields `true` — vacuous truth, consistent with how `Array.every` behaves.
 
 ---
 
@@ -812,19 +812,19 @@ This is essentially `skip(start).pipe(take(offset))` but as a single operator.
 
 ## `scanArray` — Collect Into a Growing Array
 
-`scanArray` is a specialized version of `scan` that accumulates all values into a single array, emitting the same array reference (mutated in place) after each push. Use it with `last()` to collect a stream into an array:
+`scanArray` is a specialized version of `scan` that accumulates all values into a single array, yielding the same array reference (mutated in place) after each push. Use it with `last()` to collect a stream into an array:
 
 ```typescript
 valuesSource(1, 2, 3).pipe(scanArray()).pipe(last()).pipe(listen(console.log)); // [1, 2, 3]
 ```
 
-Because it mutates and re-emits the same array reference, it's more memory-efficient than creating a new array on each step. The tradeoff: if you hold a reference to an intermediate emission, it will reflect later mutations. Use `last()` to get the final result and avoid that.
+Because it mutates and re-yields the same array reference, it's more memory-efficient than creating a new array on each step. The tradeoff: if you hold a reference to an intermediate emission, it will reflect later mutations. Use `last()` to get the final result and avoid that.
 
 ---
 
 ## `terminate` Transformer — Observe the End
 
-`terminate` ignores all values and emits only the termination reason — either `'complete'` or `'abort'` — when the stream ends. It's useful when you care about _when_ something finishes, not _what_ it emitted:
+`terminate` ignores all values and yields only the termination reason — either `'complete'` or `'abort'` — when the stream ends. It's useful when you care about _when_ something finishes, not _what_ it yielded:
 
 ```typescript
 $fetch.pipe(terminate()).pipe(
@@ -839,7 +839,7 @@ Compare this to `tapTerminate`, which runs a side effect on termination but pass
 
 ### Value-changing transformers break the pipeline — by design
 
-Some transformers fundamentally change the type of what flows through the pipeline. `terminate` discards all values and emits a termination reason. `last` waits for completion and emits a single value. `every` short-circuits and emits a boolean. Once you pipe through any of these, the downstream type is different — you can't continue the original pipeline after them.
+Some transformers fundamentally change the type of what flows through the pipeline. `terminate` discards all values and yields a termination reason. `last` waits for completion and yields a single value. `every` short-circuits and yields a boolean. Once you pipe through any of these, the downstream type is different — you can't continue the original pipeline after them.
 
 This is intentional. These transformers are meant to be used on a **detached branch**, not inline in the main pipeline. There are two clean ways to do that.
 

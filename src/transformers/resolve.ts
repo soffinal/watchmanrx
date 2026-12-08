@@ -5,7 +5,7 @@ import { ValueOfConsumable, ValueOfPromise, Error } from "../core/types";
 
 /**
  * Resolves a stream of `Promise`s with optional concurrency control.
- * Emits resolved values or `Error<reason>` for rejections.
+ * Yields resolved values or `Error<reason>` for rejections.
  * Upstream credit is withheld until a concurrency slot is free.
  *
  * @example
@@ -29,8 +29,8 @@ export class Resolve<
   }
   consume(
     handler: Consumer.Handler<VALUE | Error<any>>,
-    options?: Consumer.Options<VALUE | Error<any>>,
-  ): Consumer<VALUE | Error<any>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     let count = 0;
@@ -52,11 +52,11 @@ export class Resolve<
         maybePromise
           .then((v) => {
             count--;
-            output$.push(v);
+            output$["_push"](v);
           })
           .catch((error) => {
             count--;
-            output$.push(new Error(error));
+            output$["_push"](new Error(error));
           })
           .finally(() => {
             if (!count && (c.status === "abort" || c.status === "complete")) {
@@ -78,7 +78,7 @@ export class Resolve<
 }
 /**
  * Resolves a stream of `Promise`s with optional concurrency control.
- * Emits resolved values or `Error<reason>` for rejections.
+ * Yields resolved values or `Error<reason>` for rejections.
  * Upstream credit is withheld until a concurrency slot is free.
  *
  * @param concurrency Max number of in-flight promises (default `1`).

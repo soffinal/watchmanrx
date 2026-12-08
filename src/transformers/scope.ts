@@ -13,11 +13,8 @@ import { passive } from "./passive";
  * intervalSource(500).pipe(scope(lifetime)).pipe(listen(console.log));
  */
 export class Scope<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -28,8 +25,8 @@ export class Scope<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     const output$ = this.$input.consume(handler, {
@@ -55,18 +52,15 @@ export class Scope<
  * Terminates the stream when any of the `others` consumables `abort` or `complete`.
  * The first consumable to terminate will terminates the output.
  *
- * @param others One or more notifier streams. The first to emit terminates the output.
+ * @param others One or more notifier streams. The first to yield terminates the output.
  *
  * @example
  * const lifetime = timeoutSource(5000);
  * intervalSource(500).pipe(scope(lifetime)).pipe(listen(console.log));
  */
 export function scope<
-  INPUT extends Consumable.AnyConsumable,
-  OTHERS extends [
-    other: Consumable.AnyConsumable,
-    ...others: Consumable.AnyConsumable[],
-  ],
+  INPUT extends Consumable,
+  OTHERS extends [other: Consumable, ...others: Consumable[]],
 >(...others: OTHERS) {
   return ($input: INPUT) => new Scope($input, others);
 }

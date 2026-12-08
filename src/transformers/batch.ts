@@ -5,13 +5,13 @@ import { ValueOfConsumable } from "../core/types";
 
 /**
  * Collects values into arrays of up to `size`. Unlike `buffer`, it does not use sliding windows.
- * Emits any remaining values as a partial batch on stream completion.
+ * Yields any remaining values as a partial batch on stream completion.
  *
  * @example
  * valuesSource(1,2,3,4,5).pipe(batch(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
 export class Batch<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE[]> {
   constructor(
@@ -23,8 +23,8 @@ export class Batch<
 
   consume(
     handler: Consumer.Handler<VALUE[]>,
-    options?: Consumer.Options<VALUE[]>,
-  ): Consumer<VALUE[]> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     const batch = [] as any[];
@@ -57,13 +57,13 @@ export class Batch<
 }
 /**
  * Collects values into arrays of up to `size`. Unlike `buffer`, it does not use sliding windows.
- * Emits any remaining values as a partial batch on stream completion.
+ * Yields any remaining values as a partial batch on stream completion.
  *
  * @param size Maximum number of values per batch.
  *
  * @example
  * valuesSource(1,2,3,4,5).pipe(batch(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
-export function batch<INPUT extends Consumable.AnyConsumable>(size: number) {
+export function batch<INPUT extends Consumable>(size: number) {
   return (input: INPUT) => new Batch(input, size);
 }

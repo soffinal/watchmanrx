@@ -11,14 +11,14 @@ interface Consumable<VALUE> {
   readonly name: string;
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE>;
+    options?: Consumer.Options,
+  ): Consumer;
 }
 ```
 
 ---
 
-### `Consumer<VALUE>` — class
+### `Consumer` — class
 
 The fundamental unit of consumption. Controls throughput via a credit system.
 Implements `Disposable` and `AsyncDisposable`
@@ -26,55 +26,34 @@ Implements `Disposable` and `AsyncDisposable`
 **Constructor**
 
 ```ts
-new Consumer<VALUE>(handler: Consumer.Handler<VALUE>, options?: Consumer.Options<VALUE>)
+new Consumer(handler: Consumer.Handler<VALUE>, options?: Consumer.Options)
 ```
 
-**`Consumer.Options<VALUE>`**
+**`Consumer.Options`**
 
-| Option            | Type                              | Description                         |
-| ----------------- | --------------------------------- | ----------------------------------- |
-| `name`            | `string`                          | Name override                       |
-| `queueFactory`    | `() => Queue<VALUE>`              | Custom queue                        |
-| `init`            | `(c) => InitCleanup \| undefined` | Setup; return cleanup fn            |
-| `push`            | `(c, value) => void`              | Called on every push                |
-| `beforeConsuming` | `(c, value) => void`              | Before handler runs                 |
-| `afterConsuming`  | `(c, value) => void`              | After handler calls next            |
-| `next`            | `(c) => void`                     | When credit granted and queue empty |
-| `drain`           | `(c) => void`                     | When entering drain state           |
-| `terminate`       | `(c, reason) => void`             | On termination                      |
+| Option         | Type                              | Description                         |
+| -------------- | --------------------------------- | ----------------------------------- |
+| override       |
+| `queueFactory` | `() => Queue`                     | Custom queue                        |
+| `init`         | `(c) => InitCleanup \| undefined` | Setup; return cleanup fn            |
+| `next`         | `(c) => void`                     | When credit granted and queue empty |
+| `drain`        | `(c) => void`                     | When entering drain state           |
+| `terminate`    | `(c, reason) => void`             | On termination                      |
 
 **Properties**
 
-| Property         | Type                        | Description                                    |
-| ---------------- | --------------------------- | ---------------------------------------------- |
-| `name`           | `string`                    | Consumer name for tracing                      |
-| `handler`        | `Consumer.Handler<VALUE>`   | Current handler (replaceable)                  |
-| `options`        | `Consumer.Options<VALUE>`   | Current options                                |
-| `status`         | `Consumer.Status`           | `"active" \| "drain" \| "complete" \| "abort"` |
-| `credit`         | `number`                    | Available credits                              |
-| `queue`          | `Queue<VALUE> \| undefined` | Internal buffer                                |
-| `inProcessValue` | `VALUE \| Empty`            | Value currently in handler                     |
+| Property    | Type              | Description                                    |
+| ----------- | ----------------- | ---------------------------------------------- |
+| `status`    | `Consumer.Status` | `"active" \| "drain" \| "complete" \| "abort"` |
+| `credit`    | `number`          | Available credits                              |
+| `queueSize` | `number`          | Internal buffer size                           |
 
 **Methods**
 
-| Method                | Description                                                       |
-| --------------------- | ----------------------------------------------------------------- |
-| `push(value)`         | Deliver a value; processed immediately if credit > 0, else queued |
-| `pushMany(...values)` | Push inline values                                                |
-| `pushBatch(values[])` | Push an array of values                                           |
-| `next()`              | Grant one credit                                                  |
-| `terminate(reason)`   | `"abort"` clears queue immediately; `"complete"` drains first     |
-
-**Event Sources**
-
-| Source             | Emits                                          |
-| ------------------ | ---------------------------------------------- |
-| `$push`            | Every value delivered                          |
-| `$beforeConsuming` | Every value just before handler runs           |
-| `$afterConsuming`  | Every value just after handler calls `.next()` |
-| `$next`            | When queue is exhausted and credit is granted  |
-| `$drain`           | When consumer enters drain state               |
-| `$terminate`       | The termination reason                         |
+| Method              | Description                                                   |
+| ------------------- | ------------------------------------------------------------- |
+| `next()`            | Grant one credit                                              |
+| `terminate(reason)` | `"abort"` clears queue immediately; `"complete"` drains first |
 
 **Resource management**
 
@@ -95,9 +74,9 @@ Abstract base for all sources, streams, and transformers. Implements `Consumable
 
 **Implements `Consumable<VALUE>`**
 
-| Method    | Signature                                     | Description                                  |
-| --------- | --------------------------------------------- | -------------------------------------------- |
-| `consume` | `consume(handler, options?): Consumer<VALUE>` | Abstract — must be implemented by subclasses |
+| Method    | Signature                              | Description                                  |
+| --------- | -------------------------------------- | -------------------------------------------- |
+| `consume` | `consume(handler, options?): Consumer` | Abstract — must be implemented by subclasses |
 
 **Properties**
 
@@ -110,28 +89,16 @@ Abstract base for all sources, streams, and transformers. Implements `Consumable
 | Method                   | Signature                                    | Description                       |
 | ------------------------ | -------------------------------------------- | --------------------------------- |
 | `pipe`                   | `pipe<O>(transform: ($input: this) => O): O` | Chain a transformer               |
-| `collect`                | `collect(n?, options?)`                      | Collect `n` values sync or async  |
 | `[Symbol.asyncIterator]` | —                                            | `for await...of` support          |
 | `[Symbol.iterator]`      | —                                            | `for...of` support (sync sources) |
 
 **Static**
 
-| Method                    | Description                                                                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Source.from(consumable)` | Wraps any `Consumable` in a `Source` proxy — gives it `.pipe()`, `.collect()`, and iteration without changing its behaviour. Also used to expose a read-only view of a `Stream`. |
+| Method                    | Description                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Source.from(consumable)` | Wraps any `Consumable` in a `Source` proxy — gives it `.pipe()`, and iteration without changing its behaviour. Also used to expose a read-only view of a `Stream`. |
 
-**`Source.CollectOptions<SYNC>`**
-
-```ts
-{ sync?: SYNC }
-```
-
-```ts
-const value = await source.collect(); // one value (async)
-const values = await source.collect(3); // [v1, v2, v3] (async)
-const value = source.collect(1, { sync: true }); // sync
-const values = source.collect(3, { sync: true }); // sync
-```
+````
 
 ---
 
@@ -143,25 +110,24 @@ Multicast push/pull source. Broadcasts/yield to all consumers.
 
 ```ts
 new Stream<VALUE>(options?: Stream.Options<VALUE>)
-```
+````
 
 **`Stream.Options<VALUE>`**
 
-| Option                | Type                                                                                      | Description                                            |
-| --------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `name`                | `string`                                                                                  | Name override                                          |
-| `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                                | Custom ConsumerSet                                     |
-| `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options<VALUE>) => Consumer<VALUE>` | Custom Consumer fabric                                 |
-| `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)`             | Setup; return cleanup fn                               |
-| `push`                | `(stream: Stream<VALUE>, value: VALUE) => void`                                           | Called on every push                                   |
-| `fastestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | Faster consumer that call request data                 |
-| `slowestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | Slowest or last consumer that request data             |
-| `consumerJoin`        | `(stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void`                              | When consumer is created                               |
-| `consumerLeft`        | `(stream: Stream<VALUE>, consumer: Consumer<VALUE>) => void`                              | When consumer terminate                                |
-| `firstConsumerJoin`   | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | When the first consumer is created                     |
-| `lastConsumerJoin`    | `(stream: Stream<VALUE>,consumer: Consumer<VALUE>) => void`                               | When the last consumer is terminated                   |
-| `drain`               | `(stream: Stream<VALUE>) => void`                                                         | When Stream enter drain mode via terminate("complete") |
-| `terminate`           | `(stream: Stream<VALUE>, reason: TerminateReason) => void`                                | When Stream terminate                                  |
+| Option                | Type                                                                          | Description                                            |
+| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `consumerSetFactory`  | `() => ConsumerSet<VALUE>`                                                    | Custom ConsumerSet                                     |
+| `consumerFactory`     | `(handler: Consumer.Handler<VALUE>,options?: Consumer.Options) => Consumer`   | Custom Consumer fabric                                 |
+| `init`                | `(stream: Stream<VALUE>) => undefined \| ((reason: TerminateReason) => void)` | Setup; return cleanup fn                               |
+| `push`                | `(stream: Stream<VALUE>, value: VALUE) => void`                               | Called on every push                                   |
+| `fastestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | Faster consumer that call request data                 |
+| `slowestConsumerNext` | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | Slowest or last consumer that request data             |
+| `consumerJoin`        | `(stream: Stream<VALUE>, consumer: Consumer) => void`                         | When consumer is created                               |
+| `consumerLeft`        | `(stream: Stream<VALUE>, consumer: Consumer) => void`                         | When consumer terminate                                |
+| `firstConsumerJoin`   | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | When the first consumer is created                     |
+| `lastConsumerJoin`    | `(stream: Stream<VALUE>,consumer: Consumer) => void`                          | When the last consumer is terminated                   |
+| `drain`               | `(stream: Stream<VALUE>) => void`                                             | When Stream enter drain mode via terminate("complete") |
+| `terminate`           | `(stream: Stream<VALUE>, reason: TerminateReason) => void`                    | When Stream terminate                                  |
 
 **Properties**
 
@@ -173,7 +139,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 **Event Sources**
 
-| Source                 | Emits                                     |
+| Source                 | Yields                                    |
 | ---------------------- | ----------------------------------------- |
 | `$push`                | Every pushed value                        |
 | `$fastestConsumerNext` | The fastest consumer that called `next()` |
@@ -189,9 +155,7 @@ new Stream<VALUE>(options?: Stream.Options<VALUE>)
 
 | Method                       | Description                |
 | ---------------------------- | -------------------------- |
-| `push(value)`                | Broadcast to all consumers |
-| `pushMany(...values)`        | Push inline values         |
-| `pushBatch(values[])`        | Push an array of values    |
+| `push(...values)`            | Broadcast to all consumers |
 | `consume(handler, options?)` | Create a new consumer      |
 | `terminate(reason)`          | `"abort"` or `"complete"`  |
 
@@ -289,7 +253,7 @@ signal<VALUE>(options?: Stream.Options<VALUE>): Signal<VALUE>
 ```ts
 const sig = new Signal<string>();
 sig.pipe(listen(console.log));
-sig.push("done"); // emits then terminates
+sig.push("done"); // yields then terminates
 ```
 
 ---
@@ -317,13 +281,13 @@ count.value = 1; // logs 1
 
 ## Sources
 
-All sources extend `Source<VALUE>` and support `.pipe()`, `.collect()`, and iteration. Sources marked **Replayable** create a fresh execution per consumer.
+All sources extend `Source<VALUE>` and support `.pipe()`, and iteration. Sources marked **Replayable** create a fresh execution per consumer.
 
 ---
 
 ### `valuesSource(...values)` — Replayable
 
-Emits a fixed list of values then completes.
+Yields a fixed list of values then completes.
 
 ```ts
 valuesSource<VALUES extends [any, ...any[]]>(...values: VALUES): IterableSource<VALUE>
@@ -393,7 +357,7 @@ asyncIteratorSource<VALUE>(asyncIterator: AsyncIterator<VALUE> | (() => AsyncIte
 
 ### `functionSource(fn)` — Replayable
 
-Calls `fn` once, emits the result, then completes.
+Calls `fn` once, yields the result, then completes.
 
 ```ts
 functionSource<VALUE>(fn: (...args: any[]) => VALUE): FunctionSource<VALUE>
@@ -403,7 +367,7 @@ functionSource<VALUE>(fn: (...args: any[]) => VALUE): FunctionSource<VALUE>
 
 ### `rangeSource(start, end)` — Replayable
 
-Emits integers from `start` (inclusive) to `end` (exclusive).
+Yields integers from `start` (inclusive) to `end` (exclusive).
 
 ```ts
 rangeSource(start: number, end: number): RangeSource
@@ -413,7 +377,7 @@ rangeSource(start: number, end: number): RangeSource
 
 ### `intervalSource(ms)` — Replayable
 
-Emits an incrementing counter every `ms` ms via `setInterval`. Never completes on its own.
+Yields an incrementing counter every `ms` ms via `setInterval`. Never completes on its own.
 
 ```ts
 intervalSource<MS extends number>(ms: MS): IntervalSource<MS>
@@ -423,7 +387,7 @@ intervalSource<MS extends number>(ms: MS): IntervalSource<MS>
 
 ### `timeoutSource(ms, value?)` — Replayable
 
-Emits a single value after `ms` ms via `setTimeout`, then completes.
+Yields a single value after `ms` ms via `setTimeout`, then completes.
 
 ```ts
 timeoutSource<MS extends number, VALUE = void>(ms: MS, value?: VALUE): TimeoutSource<MS, VALUE>
@@ -433,7 +397,7 @@ timeoutSource<MS extends number, VALUE = void>(ms: MS, value?: VALUE): TimeoutSo
 
 ### `eventTargetSource(target, eventType)`
 
-Emits DOM events from an `EventTarget`. New listener per consumer, removed on termination.
+Yields DOM events from an `EventTarget`. New listener per consumer, removed on termination.
 
 ```ts
 eventTargetSource<EVENT_TYPE>(target: EventTarget, eventType: EVENT_TYPE): EventTargetSource<EVENT_TYPE>
@@ -443,7 +407,7 @@ eventTargetSource<EVENT_TYPE>(target: EventTarget, eventType: EVENT_TYPE): Event
 
 ### `abortSignalSource(signal)`
 
-Emits once when the `AbortSignal` is aborted, then completes. Emits immediately if already aborted.
+Yields once when the `AbortSignal` is aborted, then completes. Yields immediately if already aborted.
 
 ```ts
 abortSignalSource(signal: AbortSignal): AbortSignalSource
@@ -463,7 +427,7 @@ abortControllerSource(controller: AbortController): AbortControllerSource
 
 ### `gcTokenSource(token)`
 
-Emits once when the object is garbage collected via `FinalizationRegistry`.
+Yields once when the object is garbage collected via `FinalizationRegistry`.
 
 ```ts
 gcTokenSource(token: object): GCTokenSource
@@ -483,7 +447,7 @@ mergeSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): MergeSource<INPUTS
 
 ### `combineSource(...sources)`
 
-Emits a tuple of latest values whenever any input emits. Uses `EMPTY` for inputs not yet emitted. Terminates when **any** input terminates.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet yielded. Terminates when **any** input terminates.
 
 ```ts
 combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): CombineSource<INPUTS>
@@ -495,7 +459,7 @@ combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): CombineSource<IN
 
 ### `zipSource(...sources)`
 
-Emits a tuple only when all inputs have provided a new value. Terminates when **any** input terminates.
+Yields a tuple only when all inputs have provided a new value. Terminates when **any** input terminates.
 
 ```ts
 zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): ZipSource<INPUTS>
@@ -503,7 +467,7 @@ zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS): ZipSource<INPUTS>
 
 | Property | Description                                               |
 | -------- | --------------------------------------------------------- |
-| `$rest`  | Source emitting unmatched values remaining at termination |
+| `$rest`  | Source yielding unmatched values remaining at termination |
 
 ---
 
@@ -560,7 +524,7 @@ takeWhile<VALUE>(predicate: (value: VALUE) => boolean)
 
 #### `takeUntil($notifier)`
 
-Takes values until the notifier emits, then terminates.
+Takes values until the notifier yields, then terminates.
 
 ```ts
 takeUntil($notifier: Consumable)
@@ -590,7 +554,7 @@ skipWhile<VALUE>(predicate: (value: VALUE) => boolean)
 
 #### `skipUntil($notifier)`
 
-Skips all values until the notifier emits, then passes all through.
+Skips all values until the notifier yields, then passes all through.
 
 ```ts
 skipUntil($notifier: Consumable)
@@ -610,7 +574,7 @@ distinct<VALUE, KEY>(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable)
 
 #### `first(predicate?)`
 
-Emits the first value (or first matching predicate) then terminates. Emits `EMPTY` if source completes without a match.
+Yields the first value (or first matching predicate) then terminates. Yields `EMPTY` if source completes without a match.
 
 ```ts
 first<VALUE>(predicate?: (value: VALUE, index: number) => boolean)
@@ -620,7 +584,7 @@ first<VALUE>(predicate?: (value: VALUE, index: number) => boolean)
 
 #### `last()`
 
-Emits the last value when source completes. Emits `EMPTY` if source completes without emitting.
+Yields the last value when source completes. Yields `EMPTY` if source completes without yielding.
 
 ```ts
 last();
@@ -672,7 +636,7 @@ flat$(depth?: number)
 
 #### `scan(seed, reducer)`
 
-Accumulates with a reducer, emitting the running accumulator after each value.
+Accumulates with a reducer, yielding the running accumulator after each value.
 
 ```ts
 scan<ACC, VALUE>(acc: ACC, reducer: (acc: ACC, value: VALUE) => ACC)
@@ -690,9 +654,39 @@ scanArray();
 
 ---
 
+#### `scanMap()`
+
+Accumulates all values into a growing Map (mutated in place). Use `last()` for the final Map.
+
+```ts
+scanMap();
+```
+
+---
+
+#### `scanObject()`
+
+Accumulates all values into a growing Object (mutated in place). Use `last()` for the final Object.
+
+```ts
+scanObject();
+```
+
+---
+
+#### `scanSet()`
+
+Accumulates all values into a growing Set (mutated in place). Use `last()` for the final Set.
+
+```ts
+scanSet();
+```
+
+---
+
 #### `resolve(concurrency?)`
 
-Resolves a stream of `Promise`s. Emits resolved values or `Error<reason>` for rejections. Default concurrency `1`.
+Resolves a stream of `Promise`s. Yields resolved values or `Error<reason>` for rejections. Default concurrency `1`.
 
 ```ts
 resolve(concurrency?: number)
@@ -702,7 +696,7 @@ resolve(concurrency?: number)
 
 #### `safe(fn)`
 
-Wraps a transformer pipeline in try/catch. On error emits `Error<thrown>` instead of crashing.
+Wraps a transformer pipeline in try/catch. On error yields `Error<thrown>` instead of crashing.
 
 ```ts
 safe<INPUT, OUTPUT>(fn: ($input: INPUT) => OUTPUT)
@@ -716,18 +710,18 @@ Wraps each value with a shared mutable context: `{ value, context }`.
 
 ```ts
 context<INPUT, CTX>(context: CTX)
-// emits: { value: VALUE; context: CTX }
+// yields: { value: VALUE; context: CTX }
 ```
 
 ---
 
 ### Aggregation
 
-All aggregation transformers emit a running value after each input. Pipe `last()` to get only the final result.
+All aggregation transformers yield a running value after each input. Pipe `last()` to get only the final result.
 
 #### `count()`
 
-Emits the running count.
+Yields the running count.
 
 ```ts
 count();
@@ -735,7 +729,7 @@ count();
 
 #### `sum()`
 
-Emits the running sum (numeric source).
+Yields the running sum (numeric source).
 
 ```ts
 sum();
@@ -743,7 +737,7 @@ sum();
 
 #### `min()`
 
-Emits the running minimum (numeric source).
+Yields the running minimum (numeric source).
 
 ```ts
 min();
@@ -751,7 +745,7 @@ min();
 
 #### `max()`
 
-Emits the running maximum (numeric source).
+Yields the running maximum (numeric source).
 
 ```ts
 max();
@@ -759,7 +753,7 @@ max();
 
 #### `every(predicate)`
 
-Emits `true` while all values satisfy the predicate. Emits `false` and terminates on first failure.
+Yields `true` while all values satisfy the predicate. Yields `false` and terminates on first failure.
 
 ```ts
 every<VALUE>(predicate: (value: VALUE, index: number) => boolean)
@@ -767,7 +761,7 @@ every<VALUE>(predicate: (value: VALUE, index: number) => boolean)
 
 #### `batch(size)`
 
-Collects values into arrays of up to `size`. Emits partial batch on completion.
+Collects values into arrays of up to `size`. Yields partial batch on completion.
 
 ```ts
 batch(size: number)
@@ -783,7 +777,7 @@ buffer<SIZE extends number>(size: SIZE, startBufferEvery?: number)
 
 #### `zip(...others)`
 
-Combines values pairwise into tuples. Emits only when all inputs have a new value. Terminates when any input terminates.
+Combines values pairwise into tuples. Yields only when all inputs have a new value. Terminates when any input terminates.
 
 ```ts
 zip<OTHERS extends Consumable[]>(...others: OTHERS)
@@ -795,7 +789,7 @@ zip<OTHERS extends Consumable[]>(...others: OTHERS)
 
 #### `combine(...others)`
 
-Emits a tuple of latest values whenever any input emits. Uses `EMPTY` for inputs not yet emitted.
+Yields a tuple of latest values whenever any input yields. Uses `EMPTY` for inputs not yet yielded.
 
 ```ts
 combine<OTHERS extends Consumable[]>(...others: OTHERS)
@@ -815,7 +809,7 @@ merge<OTHERS extends Consumable[]>(...others: OTHERS)
 
 #### `debounce(ms)`
 
-Emits the latest value only after `ms` ms of silence. Each new value resets the timer.
+Yields the latest value only after `ms` ms of silence. Each new value resets the timer.
 
 ```ts
 debounce(ms: number)
@@ -833,12 +827,12 @@ delay(ms?: number)
 
 ---
 
-#### `delayOnce(ms)`
+#### `tick(ms)`
 
 Delays only the first value by `ms` ms. All subsequent values pass through immediately.
 
 ```ts
-delayOnce(ms: number)
+tick(ms: number)
 ```
 
 ---
@@ -905,7 +899,7 @@ latest(n: number)
 
 #### `switch$()`
 
-Subscribes to the latest inner `Consumable` emitted by upstream, cancelling the previous one. Non-`Consumable` values pass through directly.
+Subscribes to the latest inner `Consumable` yielded by upstream, cancelling the previous one. Non-`Consumable` values pass through directly.
 
 ```ts
 switch$();
@@ -957,7 +951,7 @@ listen<VALUE>(callback?: (value: VALUE) => void)
 
 #### `terminate()`
 
-Ignores all values. Emits the termination reason (`"complete"` or `"abort"`) as a single value when the stream ends.
+Ignores all values. Yields the termination reason (`"complete"` or `"abort"`) as a single value when the stream ends.
 
 ```ts
 terminate();
@@ -995,10 +989,38 @@ print(label?: string)
 
 ---
 
-#### `toConsole(label?)`
+#### `console(label?)`
 
-Prints each value to the console and eagerly drains the stream via `pump()`. Terminal operator.
+Prints each value to the console and eagerly drains the stream via `pump()`.
 
 ```ts
-toConsole(label?: string)
+source.pipe(console(label?: string))
+```
+
+---
+
+### Sink
+
+#### `collect()`
+
+break the pipeline by returning a promise of the first value yielded.
+use with aggregate transformers to collect all or part of the values.
+
+```ts
+const value = await source.pipe(collect());
+//or
+const array = await source.pipe(scanArray()).pipe(last()).pipe(collect());
+```
+
+---
+
+#### `collectSync()`
+
+break the pipeline by returning the first value yielded synchronously.
+use with aggregate transformers to collect all or part of the values.
+
+```ts
+const value = source.pipe(collectSync());
+//or
+const array = source.pipe(scanArray()).pipe(last()).pipe(collectSync());
 ```

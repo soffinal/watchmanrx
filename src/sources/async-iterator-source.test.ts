@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { asyncIteratorSource } from "./async-iterator-source";
 
 describe("asyncIteratorSource", () => {
-  it("emits values from an async iterator", async () => {
+  it("yields values from an async iterator", async () => {
     const results: number[] = [];
     let counter = 0;
     const iter: AsyncIterator<number> = {

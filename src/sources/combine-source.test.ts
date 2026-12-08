@@ -5,7 +5,7 @@ import { Stream } from "../core/stream";
 import { EMPTY } from "../core/consts";
 
 describe("combine", () => {
-  it("emits  values or EMPTY from all inputs on any emission", () => {
+  it("yields  values or EMPTY from all inputs on any emission", () => {
     const s1 = new Stream<number>();
     const s2 = new Stream<string>();
     const results: any[] = [];

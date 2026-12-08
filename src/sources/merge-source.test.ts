@@ -5,7 +5,7 @@ import { listen } from "../transformers/listen";
 import { Stream } from "../core/stream";
 
 describe("merge", () => {
-  it("emits values from all inputs", () => {
+  it("yields values from all inputs", () => {
     const s1 = new Stream<number>();
     const s2 = new Stream<number>();
     const results: number[] = [];

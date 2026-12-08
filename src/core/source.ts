@@ -28,7 +28,6 @@ export abstract class Source<VALUE>
   implements Consumable<VALUE>, AsyncIterable<VALUE>, Iterable<VALUE>
 {
   private static _refCount = -1;
-  private _name: string;
   async *[Symbol.asyncIterator](): AsyncIterator<VALUE> {
     let resolve: (value: VALUE) => void;
     let reject: (reason: TerminateReason) => void;
@@ -70,19 +69,11 @@ export abstract class Source<VALUE>
     }
   }
 
-  constructor(name?: string) {
-    Source._refCount++;
-    if (Source._refCount === Number.MAX_SAFE_INTEGER) Source._refCount = 1;
-
-    this._name = `${name ?? "source"}_${Source._refCount}`;
-  }
-  get name(): string {
-    return this._name;
-  }
+  constructor() {}
   abstract consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE>;
+    options?: Consumer.Options,
+  ): Consumer;
   /**
    * Composes this source with a transformer function.
    * The transformer receives this source and returns a new output (usually another `Source`).
@@ -93,41 +84,7 @@ export abstract class Source<VALUE>
   pipe<OUTPUT>(transform: ($input: this) => OUTPUT): OUTPUT {
     return transform(this);
   }
-  /**
-   * A terminal operation that collect "n" values or one value sync/async
-   * @param n the number of requested values
-   * @param options if options.sync is true then it return values synchronously
-   * @return values or promise of values or value or promise of value
-   */
-  collect<N extends number, SYNC extends boolean = false>(
-    n = Infinity as N,
-    options?: Source.CollectOptions<SYNC>,
-  ): N extends 1
-    ? SYNC extends false
-      ? Promise<VALUE | Empty>
-      : VALUE | Empty
-    : SYNC extends false
-      ? Promise<VALUE[]>
-      : VALUE[] {
-    let count = n;
-    const values: VALUE[] = [];
 
-    if (options?.sync) {
-      for (const value of this) {
-        values.push(value);
-        if (--count === 0) break;
-      }
-      return (n > 1 ? values : (values[0] ?? EMPTY)) as never;
-    } else {
-      return new Promise(async (resolve) => {
-        for await (const value of this) {
-          values.push(value);
-          if (--count === 0) break;
-        }
-        resolve(n > 1 ? values : (values[0] ?? EMPTY));
-      }) as never;
-    }
-  }
   /**
    * Wraps any {@link Consumable} in a `Source` proxy, giving it access to `pipe`
    * and async iteration without changing its consumption behaviour.
@@ -140,19 +97,14 @@ export abstract class Source<VALUE>
   }
 }
 
-export namespace Source {
-  export type AnySource = Source<any>;
-  export type CollectOptions<SYNC extends boolean> = { sync?: SYNC };
-}
-
 class SourceProxy<VALUE> extends Source<VALUE> {
   constructor(private $consumable: Consumable<VALUE>) {
     super();
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     return this.$consumable.consume(handler, options);
   }
 }

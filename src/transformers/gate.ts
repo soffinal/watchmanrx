@@ -12,7 +12,7 @@ import { ValueOfConsumable } from "../core/types";
  * intervalSource(500).pipe(gate(toggle)).pipe(listen(console.log));
  */
 export class Gate<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -23,13 +23,13 @@ export class Gate<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
-    let input$: Consumer<VALUE> | undefined;
+    let input$: Consumer | undefined;
 
-    const output$ = new Consumer<VALUE>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(c) {
         input$?.next();
@@ -46,7 +46,7 @@ export class Gate<
       .consume(
         (c, v) => {
           if (v) {
-            input$ = this.$input.consume((_, v) => output$.push(v)).next();
+            input$ = this.$input.consume((_, v) => output$["_push"](v)).next();
           } else {
             input$?.terminate("complete");
             input$ = undefined;
@@ -74,8 +74,6 @@ export class Gate<
  * const toggle = intervalSource(3000).pipe(map((_, i) => i % 2 === 0));
  * intervalSource(500).pipe(gate(toggle)).pipe(listen(console.log));
  */
-export function gate<INPUT extends Consumable.AnyConsumable>(
-  control: Consumable<boolean>,
-) {
+export function gate<INPUT extends Consumable>(control: Consumable<boolean>) {
   return ($input: INPUT) => new Gate($input, control);
 }

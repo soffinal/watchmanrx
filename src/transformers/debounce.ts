@@ -4,14 +4,14 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the latest value only after `ms` milliseconds of silence .
+ * Yields the latest value only after `ms` milliseconds of silence .
  * Each new incoming value resets the timer.
  *
  * @example
  * stream.pipe(debounce(300)).pipe(listen(console.log));
  */
 export class Debounce<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
@@ -23,8 +23,8 @@ export class Debounce<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     const { ms } = this;
@@ -53,7 +53,7 @@ export class Debounce<
 }
 
 /**
- * Emits the latest value only after `ms` milliseconds of silence .
+ * Yields the latest value only after `ms` milliseconds of silence .
  * Each new incoming value resets the timer.
  *
  * @param ms Silence window in milliseconds.
@@ -61,9 +61,6 @@ export class Debounce<
  * @example
  * stream.pipe(debounce(300)).pipe(listen(console.log));
  */
-export function debounce<
-  INPUT extends Consumable.AnyConsumable,
-  MS extends number,
->(ms: MS) {
+export function debounce<INPUT extends Consumable, MS extends number>(ms: MS) {
   return ($input: INPUT) => new Debounce($input, ms);
 }

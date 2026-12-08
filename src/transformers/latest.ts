@@ -16,10 +16,10 @@ import { ValueOfConsumable } from "../core/types";
  * setTimeout(() => buffered.pipe(listen(console.log)), 2000);
  */
 export class Latest<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
-  private queue?: DefaultSizedQueue<VALUE>;
+  private _queue?: DefaultSizedQueue<VALUE>;
   constructor(
     readonly $input: INPUT,
     n: number,
@@ -29,13 +29,13 @@ export class Latest<
     $input
       .consume(
         (c, v) => {
-          (this.queue ??= new DefaultSizedQueue(n)).enqueue(v);
+          (this._queue ??= new DefaultSizedQueue(n)).enqueue(v);
           c.next();
         },
         {
           terminate: () => {
-            this.queue?.clear();
-            this.queue = undefined;
+            this._queue?.clear();
+            this._queue = undefined;
           },
         },
       )
@@ -43,8 +43,8 @@ export class Latest<
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -57,9 +57,13 @@ export class Latest<
         input$.terminate(r);
         terminate?.(c, r);
       },
-    }).pushBatch([...(this.queue ?? [])]);
+    });
 
-    const input$ = this.$input.consume((_, v) => output$.push(v), {
+    for (const value of this._queue ?? []) {
+      output$["_push"](value);
+    }
+
+    const input$ = this.$input.consume((_, v) => output$["_push"](v), {
       terminate(_, r) {
         output$.terminate(r);
       },
@@ -81,6 +85,6 @@ export class Latest<
  * const buffered = intervalSource(300).pipe(share()).pipe(latest(2));
  * setTimeout(() => buffered.pipe(listen(console.log)), 2000);
  */
-export function latest<INPUT extends Consumable.AnyConsumable>(n: number) {
+export function latest<INPUT extends Consumable>(n: number) {
   return ($input: INPUT) => new Latest($input, n);
 }

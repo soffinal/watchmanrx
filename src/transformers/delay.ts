@@ -10,9 +10,9 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
  */
 export class Delay<
-  INPUT extends Consumable.AnyConsumable,
-  MS extends number,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
+  MS extends number = 0,
 > extends Source<VALUE> {
   constructor(
     readonly $input: INPUT,
@@ -22,8 +22,8 @@ export class Delay<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     return this.ms <= 0
       ? this.$input.consume(
           (consumer, value) => queueMicrotask(() => handler(consumer, value)),
@@ -44,9 +44,8 @@ export class Delay<
  *  @example
  * valuesSource(1, 2, 3).pipe(delay(500)).pipe(listen(console.log));
  */
-export function delay<
-  INPUT extends Consumable.AnyConsumable,
-  MS extends number,
->(ms = 0 as MS) {
+export function delay<INPUT extends Consumable, MS extends number = 0>(
+  ms = 0 as MS,
+) {
   return ($input: INPUT) => new Delay($input, ms);
 }

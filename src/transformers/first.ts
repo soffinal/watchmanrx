@@ -5,15 +5,15 @@ import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the first value received then terminates.
- * Or emits the value when the {@link predicate} return `true` then terminates.
- * Or emit EMPTY if the source is empty or all {@link predicate} calls return `false`.
+ * Yields the first value received then terminates.
+ * Or yields the value when the {@link predicate} return `true` then terminates.
+ * Or yield EMPTY if the source is empty or all {@link predicate} calls return `false`.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(first()).pipe(listen(console.log)); // 1
  */
 export class First<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE | Empty> {
   constructor(
@@ -24,8 +24,8 @@ export class First<
   }
   override consume(
     handler: Consumer.Handler<VALUE | Empty>,
-    options?: Consumer.Options<VALUE | Empty> | undefined,
-  ): Consumer<VALUE | Empty> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
 
@@ -58,9 +58,9 @@ export class First<
 }
 
 /**
- * Emits the first value received then terminates.
- * Or emits the value when the {@link predicate} return `true` then terminates.
- * Or emit EMPTY if the source is empty or all {@link predicate} calls return `false`.
+ * Yields the first value received then terminates.
+ * Or yields the value when the {@link predicate} return `true` then terminates.
+ * Or yield EMPTY if the source is empty or all {@link predicate} calls return `false`.
  *
  * @param predicate
  *
@@ -68,7 +68,7 @@ export class First<
  * valuesSource(1, 2, 3).pipe(first()).pipe(listen(console.log)); // 1
  */
 export function first<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate?: (value: VALUE, index: number) => boolean) {
   return ($input: INPUT) => new First($input, predicate);

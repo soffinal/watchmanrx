@@ -21,7 +21,7 @@ import { ValueOfConsumable } from "../core/types";
  * f.pipe(listen(console.log));              // 2, 4
  */
 export class Filter<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   FILTERED extends VALUE = VALUE,
 > extends Source<FILTERED> {
@@ -47,8 +47,8 @@ export class Filter<
   }
   consume(
     handler: Consumer.Handler<FILTERED>,
-    options?: Consumer.Options<FILTERED>,
-  ): Consumer<FILTERED> {
+    options?: Consumer.Options,
+  ): Consumer {
     let filteredIndex = 0;
     let complementIndex = 0;
 
@@ -83,7 +83,7 @@ export class Filter<
  * f.pipe(listen(console.log));              // 2, 4
  */
 export function filter<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   FILTERED extends VALUE = VALUE,
 >(

@@ -15,7 +15,7 @@ describe("safe", () => {
     expect(results).toEqual([2, 4, 6]);
   });
 
-  it("emits Error when handler throws", () => {
+  it("yields Error when handler throws", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(
@@ -32,7 +32,7 @@ describe("safe", () => {
     expect((results[1] as Error<any>).value).toBe("bad");
     expect(results[2]).toBe(3);
   });
-  it("emits Error when error occur  a on deeper pipeline", () => {
+  it("yields Error when error occur  a on deeper pipeline", () => {
     const results: any[] = [];
     valuesSource(1, 2, 3)
       .pipe(

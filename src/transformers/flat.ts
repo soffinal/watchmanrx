@@ -24,14 +24,14 @@ export class Flat<
 
   consume(
     handler: Consumer.Handler<FlatArray<VALUE, DEPTH>>,
-    options?: Consumer.Options<FlatArray<VALUE, DEPTH>>,
-  ): Consumer<FlatArray<VALUE, DEPTH>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     let cursor = 0;
     let values = [] as any[];
 
-    const output$ = new Consumer<FlatArray<VALUE, DEPTH>>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(consumer) {
         if (cursor === values.length) {

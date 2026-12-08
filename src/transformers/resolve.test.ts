@@ -6,7 +6,7 @@ import { listen } from "./listen";
 import { Error } from "../core/types";
 
 describe("resolve", () => {
-  it("resolves promises and emits values", async () => {
+  it("resolves promises and yields values", async () => {
     const results: any[] = [];
     await new Promise<void>((done) => {
       valuesSource(Promise.resolve(1), Promise.resolve(2), Promise.resolve(3))
@@ -22,7 +22,7 @@ describe("resolve", () => {
     expect(results).toEqual([1, 2, 3]);
   });
 
-  it("emits Error for rejected promises", async () => {
+  it("yields Error for rejected promises", async () => {
     const results: any[] = [];
     await new Promise<void>((done) => {
       valuesSource(Promise.reject("fail"), Promise.resolve(2))

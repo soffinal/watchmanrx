@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 /**
  * `Replayable`
  *
- * Emits integers from `start` (inclusive) to `end` (exclusive), then completes.
+ * Yields integers from `start` (inclusive) to `end` (exclusive), then completes.
  *
  * @example
  * rangeSource(1, 5).pipe(listen(console.log)); // 1, 2, 3, 4
@@ -19,8 +19,8 @@ export class RangeSource extends Source<number> {
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number> | undefined,
-  ): Consumer<number> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { next, ...rest } = options ?? {};
     let { start, end } = this;
 
@@ -29,7 +29,7 @@ export class RangeSource extends Source<number> {
       next(c) {
         const value = start++;
         if (value >= end) c.terminate("complete");
-        c.push(value);
+        c["_push"](value);
         next?.(c);
       },
     });
@@ -38,9 +38,9 @@ export class RangeSource extends Source<number> {
 /**
  * `Replayable`
  *
- * Emits integers from `start` (inclusive) to `end` (exclusive), then completes.
+ * Yields integers from `start` (inclusive) to `end` (exclusive), then completes.
  *
- * @param start First integer to emit (inclusive).
+ * @param start First integer to yield (inclusive).
  * @param end Upper bound (exclusive).
  *
  * @example

@@ -20,12 +20,6 @@
     "noImplicitOverride": true,
     "noEmit": true
   },
-  "include": ["src/**/*", "index.ts"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "build.ts",
-    "src/profile.ts",
-    "**/*.test.ts"
-  ]
+  "include": ["src/**/*", "index.ts", "profile.ts"],
+  "exclude": ["node_modules", "dist", "build.ts", "profile.ts", "**/*.test.ts"]
 }

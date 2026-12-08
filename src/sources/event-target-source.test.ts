@@ -4,7 +4,7 @@ import { listen } from "../transformers/listen";
 import { Stream } from "../core/stream";
 
 describe("abortSignalSource", () => {
-  it("emit when event is dispateched by the event target", () => {
+  it("yield when event is dispateched by the event target", () => {
     const eventTarget = new EventTarget();
     let eventType = "";
 
@@ -19,7 +19,7 @@ describe("abortSignalSource", () => {
     expect(eventType).toBe("click");
   });
 
-  it("should not emit when source is terminated", () => {
+  it("should not yield when source is terminated", () => {
     const eventTarget = new EventTarget();
     let eventType = "";
 

@@ -6,14 +6,14 @@ import { ValueOfConsumable } from "../core/types";
 /**
  * Rate-limits output to at most one value per `ms` milliseconds.
  * If a value arrives before the window expires, it is scheduled for the next slot.
- * If the value arrives after the window expires, it is emitted directly
+ * If the value arrives after the window expires, it is yielded directly
  * Credit flows backwards to slow the upstream producer.
  *
  * @example
  * intervalSource(50).pipe(pace(500)).pipe(listen(console.log));
  */
 export class Pace<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   MS extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
@@ -26,8 +26,8 @@ export class Pace<
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { ms, $input } = this;
 
@@ -63,7 +63,7 @@ export class Pace<
 /**
  * Rate-limits output to at most one value per `ms` milliseconds.
  * If a value arrives before the window expires, it is scheduled for the next slot.
- * If the value arrives after the window expires, it is emitted directly
+ * If the value arrives after the window expires, it is yielded directly
  * Credit flows backwards to slow the upstream producer.
  *
  * @param ms Minimum interval in milliseconds between consumed values.
@@ -71,8 +71,6 @@ export class Pace<
  * @example
  * intervalSource(50).pipe(pace(500)).pipe(listen(console.log));
  */
-export function pace<INPUT extends Consumable.AnyConsumable, MS extends number>(
-  ms: MS,
-) {
+export function pace<INPUT extends Consumable, MS extends number>(ms: MS) {
   return ($input: INPUT) => new Pace($input, ms);
 }

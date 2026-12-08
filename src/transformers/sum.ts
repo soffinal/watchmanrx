@@ -3,8 +3,8 @@ import { Consumer } from "../core/consumer";
 import { Source } from "../core/source";
 import { last } from "./last";
 /**
- * Emits the running sum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running sum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe {@link last} transformer after it.
  *
@@ -18,8 +18,8 @@ export class Sum<INPUT extends Consumable<number>> extends Source<number> {
 
   override consume(
     handler: Consumer.Handler<number>,
-    options?: Consumer.Options<number>,
-  ): Consumer<number> {
+    options?: Consumer.Options,
+  ): Consumer {
     let total = 0;
 
     return this.$input.consume((c, v) => {
@@ -30,8 +30,8 @@ export class Sum<INPUT extends Consumable<number>> extends Source<number> {
 }
 
 /**
- * Emits the running sum after each numeric value.
- * all aggregate transformers like this one emit each step,
+ * Yields the running sum after each numeric value.
+ * all aggregate transformers like this one yield each step,
  * this is useful for tracking intermediate aggregates and can even be paused at any point
  * To get the final count, just pipe {@link last} transformer after it.
  *

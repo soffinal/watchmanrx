@@ -11,7 +11,7 @@ import { TerminateReason, ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(tapTerminate(reason => console.log('done:', reason))).pipe(listen());
  */
 export class TapTerminate<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -23,8 +23,8 @@ export class TapTerminate<
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { fn } = this;
     return this.$input.consume(handler, {
@@ -45,7 +45,7 @@ export class TapTerminate<
  * @example
  * valuesSource(1, 2, 3).pipe(tapTerminate(reason => console.log('done:', reason))).pipe(listen());
  */
-export function tapTerminate<INPUT extends Consumable.AnyConsumable>(
+export function tapTerminate<INPUT extends Consumable>(
   fn: (reason: TerminateReason) => void,
 ) {
   return ($input: INPUT) => new TapTerminate($input, fn);

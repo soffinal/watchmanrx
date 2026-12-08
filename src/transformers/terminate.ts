@@ -4,13 +4,13 @@ import { Source } from "../core/source";
 import { TerminateReason } from "../core/types";
 
 /**
- * Emits the termination reason when the stream completes or aborts, ignoring all values.
+ * Yields the termination reason when the stream completes or aborts, ignoring all values.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'
  */
 export class Terminate<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
 > extends Source<TerminateReason> {
   constructor(private $input: INPUT) {
     super();
@@ -18,8 +18,8 @@ export class Terminate<
 
   override consume(
     handler: Consumer.Handler<TerminateReason>,
-    options?: Consumer.Options<TerminateReason> | undefined,
-  ): Consumer<TerminateReason> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     return this.$input.consume((c) => c.next(), {
@@ -33,11 +33,11 @@ export class Terminate<
 }
 
 /**
- * Emits the termination reason when the stream completes or aborts, ignoring all values.
+ * Yields the termination reason when the stream completes or aborts, ignoring all values.
  *
  * @example
  * valuesSource(1, 2, 3).pipe(terminate()).pipe(listen(console.log)); // 'complete'
  */
-export function terminate<INPUT extends Consumable.AnyConsumable>() {
+export function terminate<INPUT extends Consumable>() {
   return ($input: INPUT) => new Terminate($input);
 }

@@ -4,7 +4,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Emits `true`  when the predicate is true for all values.
+ * Yields `true`  when the predicate is true for all values.
  * and `false` when the first predicate check is falsy.
  *
  * @example
@@ -12,7 +12,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, -1, 3).pipe(every(v => v > 0)).pipe(last()).pipe(listen(console.log)); // false
  */
 export class Every<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<boolean> {
   constructor(
@@ -23,8 +23,8 @@ export class Every<
   }
   override consume(
     handler: Consumer.Handler<boolean>,
-    options?: Consumer.Options<boolean> | undefined,
-  ): Consumer<boolean> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { predicate } = this;
     let ok = true;
@@ -49,7 +49,7 @@ export class Every<
   }
 }
 /**
- * Emits `true`  when the predicate is true for all values.
+ * Yields `true`  when the predicate is true for all values.
  * and `false` when the first predicate check is falsy.
  *
  * @param predicate Condition each value must satisfy.
@@ -59,7 +59,7 @@ export class Every<
  * valuesSource(1, -1, 3).pipe(every(v => v > 0)).pipe(last()).pipe(listen(console.log)); // false
  */
 export function every<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(predicate: (value: VALUE, index: number) => boolean) {
   return ($input: INPUT) => new Every($input, predicate);

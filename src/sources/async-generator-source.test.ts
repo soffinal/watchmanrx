@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { asyncGeneratorSource } from "./async-generator-source";
 
 describe("asyncGeneratorSource", () => {
-  it("emits values yielded by the async generator", async () => {
+  it("yields values yielded by the async generator", async () => {
     const results: number[] = [];
 
     await new Promise<void>((done) => {

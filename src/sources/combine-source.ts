@@ -5,7 +5,7 @@ import { Source } from "../core/source";
 import { Empty, ValueOfConsumable } from "../core/types";
 
 /**
- * Emits the value or {@link EMPTY} from each input whenever any input emits.
+ * Yields the value or {@link EMPTY} from each input whenever any input yields.
  * To get the CombineLatest behvior,  pipe `latest` to each input before passing it to this transformer .
  * Unlike `zip`, does not wait for all inputs to have a value — uses the last known value or {@link EMPTY} .
  * Terminate when any of the inputs terminate.
@@ -16,7 +16,7 @@ import { Empty, ValueOfConsumable } from "../core/types";
  * new CombineSource(s1,s2).pipe(listen(console.log));
  */
 export class CombineSource<
-  INPUTS extends Consumable.AnyConsumable[],
+  INPUTS extends Consumable[],
   VALUE extends [
     ...{ [K in keyof INPUTS]: ValueOfConsumable<INPUTS[K]> | Empty },
   ] = [...{ [K in keyof INPUTS]: ValueOfConsumable<INPUTS[K]> | Empty }],
@@ -27,13 +27,13 @@ export class CombineSource<
 
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
 
-    const output$ = new Consumer<VALUE>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(r) {
         consumers.forEach((entry) => {
@@ -58,7 +58,7 @@ export class CombineSource<
           (_, value) => {
             buffer[index] = value;
             entry.pending = false;
-            output$.push([...buffer] as any);
+            output$["_push"]([...buffer] as any);
           },
           {
             terminate(c, r) {
@@ -75,7 +75,7 @@ export class CombineSource<
 }
 
 /**
- * Emits the value or {@link EMPTY} from each input whenever any input emits.
+ * Yields the value or {@link EMPTY} from each input whenever any input yields.
  * To get the CombineLatest behvior,  pipe `latest` to each input before passing it to this transformer .
  * Unlike `zip`, does not wait for all inputs to have a value — uses the last known value or {@link EMPTY} .
  * Terminate when any of the inputs terminate.
@@ -87,8 +87,6 @@ export class CombineSource<
  * const s2 = valuesSource('a','b').pipe(delay(200));
  * combineSource(s1,s2).pipe(listen(console.log));
  */
-export function combineSource<INPUTS extends Consumable.AnyConsumable[]>(
-  ...$inputs: INPUTS
-) {
+export function combineSource<INPUTS extends Consumable[]>(...$inputs: INPUTS) {
   return new CombineSource($inputs);
 }

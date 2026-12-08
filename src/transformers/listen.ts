@@ -13,7 +13,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3).pipe(listen(console.log));
  */
 export function listen<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 >(callback?: (value: VALUE) => void) {
   return ($input: INPUT) => {

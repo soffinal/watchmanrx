@@ -10,7 +10,7 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource(1, 2, 3, 4).pipe(skip(2)).pipe(listen(console.log)); // 3, 4
  */
 export class Skip<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
@@ -21,14 +21,14 @@ export class Skip<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     let count = this.n;
     return this.$input.consume((c, v) => {
       if (count--) {
         c.next();
       } else {
-        c.handler = handler;
+        c["_handler"] = handler;
         handler(c, v);
       }
     }, options);
@@ -42,6 +42,6 @@ export class Skip<
  * @example
  * valuesSource(1, 2, 3, 4).pipe(skip(2)).pipe(listen(console.log)); // 3, 4
  */
-export function skip<INPUT extends Consumable.AnyConsumable>(n: number) {
+export function skip<INPUT extends Consumable>(n: number) {
   return ($input: INPUT) => new Skip($input, n);
 }

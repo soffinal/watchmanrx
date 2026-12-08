@@ -6,7 +6,7 @@ import { Stream } from "../core/stream";
 import { EMPTY } from "../core/consts";
 
 describe("last", () => {
-  it("emits the last value on completion", () => {
+  it("yields the last value on completion", () => {
     let result: any;
     valuesSource(1, 2, 3)
       .pipe(last())
@@ -14,7 +14,7 @@ describe("last", () => {
     expect(result).toBe(3);
   });
 
-  it("emits EMPTY if stream completes without values", () => {
+  it("yields EMPTY if stream completes without values", () => {
     let result: any = "not-set";
     const stream = new Stream<number>();
     stream.pipe(last()).pipe(listen((v) => (result = v)));
@@ -22,7 +22,7 @@ describe("last", () => {
     expect(result).toBe(EMPTY);
   });
 
-  it("emits EMPTY on abort", () => {
+  it("yields EMPTY on abort", () => {
     let result: any = "not-set";
     const stream = new Stream<number>();
     stream.pipe(last()).pipe(listen((v) => (result = v)));
@@ -31,7 +31,7 @@ describe("last", () => {
     expect(result).toBe(EMPTY);
   });
 
-  it("only emits once", () => {
+  it("only yields once", () => {
     const results: number[] = [];
     valuesSource(1, 2, 3)
       .pipe(last())

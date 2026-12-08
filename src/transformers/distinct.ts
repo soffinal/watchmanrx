@@ -13,21 +13,21 @@ import { ValueOfConsumable } from "../core/types";
  * valuesSource({id:1},{id:1},{id:2}).pipe(distinct(v => v.id)).pipe(listen(console.log));
  */
 export class Distinct<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   KEY = VALUE,
 > extends Source<VALUE> {
   constructor(
     private $input: INPUT,
     private keySelector?: (value: VALUE) => KEY,
-    private $flushes?: Consumable.AnyConsumable,
+    private $flushes?: Consumable,
   ) {
     super();
   }
   override consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE> | undefined,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options | undefined,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { keySelector } = this;
     const valuesOrKeys = new Set<VALUE | KEY>();
@@ -83,7 +83,7 @@ export class Distinct<
  * and a `$flushes` notifier to reset the seen-set.
  *
  * @param keySelector Optional function to derive the comparison key.
- * @param $flushes Optional notifier that resets the seen-set when it emits.
+ * @param $flushes Optional notifier that resets the seen-set when it yields.
  *
  * @example
  * valuesSource(1, 1, 2, 2, 3).pipe(distinct()).pipe(listen(console.log)); // 1, 2, 3
@@ -91,9 +91,9 @@ export class Distinct<
  */
 
 export function distinct<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
   KEY = VALUE,
->(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable.AnyConsumable) {
+>(keySelector?: (value: VALUE) => KEY, $flushes?: Consumable) {
   return ($input: INPUT) => new Distinct($input, keySelector, $flushes);
 }

@@ -5,7 +5,7 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the last `$input` terminates.
  *
  * @example
@@ -14,7 +14,7 @@ import { ValueOfConsumable } from "../core/types";
  * new MergeSource(s1,s2).pipe(listen(console.log));
  */
 export class MergeSource<
-  INPUTS extends Consumable.AnyConsumable[],
+  INPUTS extends Consumable[],
   VALUE extends ValueOfConsumable<INPUTS[number]> = ValueOfConsumable<
     INPUTS[number]
   >,
@@ -24,8 +24,8 @@ export class MergeSource<
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const output$ = new Consumer(handler, {
@@ -54,7 +54,7 @@ export class MergeSource<
         consumer: $input.consume(
           (_, v) => {
             entry.pending = false;
-            output$.push(v);
+            output$["_push"](v);
           },
           {
             terminate(_, r) {
@@ -73,7 +73,7 @@ export class MergeSource<
 }
 
 /**
- * Merges multiple consumables into one, emitting values from all inputs as they arrive.
+ * Merges multiple consumables into one, yielding values from all inputs as they arrive.
  * Terminates when the last `$input` terminates.
  *
  * @param $inputs a set of {@link Consumable}s to merge.
@@ -83,8 +83,6 @@ export class MergeSource<
  * const s2 = intervalSource(700).pipe(map(() => 'B'));
  * mergeSource(s1,s2).pipe(listen(console.log));
  */
-export function mergeSource<INPUTS extends Consumable.AnyConsumable[]>(
-  ...$inputs: INPUTS
-) {
+export function mergeSource<INPUTS extends Consumable[]>(...$inputs: INPUTS) {
   return new MergeSource($inputs);
 }

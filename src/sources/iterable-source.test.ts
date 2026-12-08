@@ -3,13 +3,13 @@ import { iterableSource } from "./iterable-source";
 import { listen } from "../transformers/listen";
 
 describe("iterableSource", () => {
-  it("emits values from an array", () => {
+  it("yields values from an array", () => {
     const results: number[] = [];
     iterableSource([1, 2, 3]).pipe(listen((v) => results.push(v)));
     expect(results).toEqual([1, 2, 3]);
   });
 
-  it("emits values from a Set", () => {
+  it("yields values from a Set", () => {
     const results: number[] = [];
     iterableSource(new Set([1, 2, 3])).pipe(listen((v) => results.push(v)));
     expect(results).toEqual([1, 2, 3]);
@@ -31,7 +31,7 @@ describe("iterableSource", () => {
     expect(r2).toEqual([1, 2, 3]);
   });
 
-  it("completes after all values are emitted", () => {
+  it("completes after all values are yielded", () => {
     let status: string | undefined;
     iterableSource([1])
       .consume((self, v) => self.next(), {
@@ -41,7 +41,7 @@ describe("iterableSource", () => {
     expect(status).toBe("complete");
   });
 
-  it("emits nothing for empty iterable", () => {
+  it("yields nothing for empty iterable", () => {
     const results: number[] = [];
     iterableSource<number>([]).pipe(listen((v) => results.push(v)));
     expect(results).toEqual([]);

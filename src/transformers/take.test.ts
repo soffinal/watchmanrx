@@ -1,3 +1,4 @@
+import {} from "bun";
 import { describe, it, expect } from "bun:test";
 import { valuesSource } from "../sources/values-source";
 import { take } from "./take";
@@ -13,7 +14,7 @@ describe("take", () => {
     expect(results).toEqual([1, 2, 3]);
   });
 
-  it("take(0) emits nothing", () => {
+  it("take(0) yields nothing", () => {
     const results: number[] = [];
     valuesSource(1, 2, 3)
       .pipe(take(0))
@@ -21,7 +22,7 @@ describe("take", () => {
     expect(results).toEqual([]);
   });
 
-  it("take more than available emits all", () => {
+  it("take more than available yields all", () => {
     const results: number[] = [];
     valuesSource(1, 2)
       .pipe(take(10))

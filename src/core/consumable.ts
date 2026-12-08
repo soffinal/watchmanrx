@@ -7,21 +7,14 @@ import { Consumer } from "./consumer";
  *
  * @template VALUE The type of values emitted.
  */
-export interface Consumable<VALUE> {
-  readonly name: string;
+export interface Consumable<VALUE = any> {
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE>;
+    options?: Consumer.Options,
+  ): Consumer;
 }
 
 export namespace Consumable {
-  export type AnyConsumable = Consumable<any>;
-
-  export interface Consume<VALUE> {
-    (
-      handler: Consumer.Handler<VALUE>,
-      options?: Consumer.Options<VALUE>,
-    ): Consumer<VALUE>;
-  }
+  export type InferValue<T extends Consumable> =
+    T extends Consumable<infer V> ? V : never;
 }

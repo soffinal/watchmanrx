@@ -7,7 +7,7 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
 
 /**
  * Combines values from multiple {@link Consumable}s pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the $inputs terminate
  *
@@ -18,9 +18,9 @@ import { Empty, ValueOfConsumable, ZipedArray } from "../core/types";
  * new ZipSource(s1,s2).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export class ZipSource<
-  INPUTS extends Consumable.AnyConsumable[],
-> extends Source<ZipedArray<INPUTS>> {
+export class ZipSource<INPUTS extends Consumable[]> extends Source<
+  ZipedArray<INPUTS>
+> {
   private _$rest?: Stream<
     [...{ [K in keyof INPUTS]: ValueOfConsumable<INPUTS[K]> | Empty }]
   >;
@@ -38,14 +38,14 @@ export class ZipSource<
   }
   override consume(
     handler: Consumer.Handler<ZipedArray<INPUTS>>,
-    options?: Consumer.Options<ZipedArray<INPUTS>>,
-  ): Consumer<ZipedArray<INPUTS>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { next, terminate, ...rest } = options ?? {};
 
     const buffer = new Array(this.$inputs.length).fill(EMPTY);
     let count = buffer.length;
 
-    const output$ = new Consumer<ZipedArray<INPUTS>>(handler, {
+    const output$ = new Consumer(handler, {
       ...rest,
       next(consumer) {
         consumers$.forEach((c) => c.next());
@@ -69,7 +69,7 @@ export class ZipSource<
             count = buffer.length;
             const values = [...buffer];
             buffer.fill(EMPTY);
-            output$.push(values as any);
+            output$["_push"](values as any);
           }
         },
         {
@@ -85,7 +85,7 @@ export class ZipSource<
 }
 /**
  * Combines values from multiple {@link Consumable}s pairwise into tuples.
- * Emits a tuple only when all inputs have provided a new value.
+ * Yields a tuple only when all inputs have provided a new value.
  * Unmatched values remaining at termination are available on `$rest`.
  * Terminate when any of the $inputs terminate
  *
@@ -97,8 +97,6 @@ export class ZipSource<
  * zipSource(s1,s2).pipe(listen(console.log));
  * s1.push(1); s2.push('a'); // [1, 'a']
  */
-export function zipSource<INPUTS extends Consumable.AnyConsumable[]>(
-  ...$inputs: INPUTS
-) {
+export function zipSource<INPUTS extends Consumable[]>(...$inputs: INPUTS) {
   return new ZipSource($inputs);
 }

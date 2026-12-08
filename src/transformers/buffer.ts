@@ -6,13 +6,13 @@ import { ValueOfConsumable, SizedArray } from "../core/types";
 /**
  * Collects values into fixed-size sliding-window arrays.
  * A new buffer starts every `startBufferEvery` values (defaults to `size`, i.e. non-overlapping).
- * Incomplete buffers are emitted on stream completion.
+ * Incomplete buffers are yielded on stream completion.
  *
  * @example
  * valuesSource(1,2,3,4,5).pipe(buffer(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
 export class Buffer<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   SIZE extends number,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<SizedArray<VALUE, SIZE>> {
@@ -25,8 +25,8 @@ export class Buffer<
   }
   consume(
     handler: Consumer.Handler<SizedArray<VALUE, SIZE>>,
-    options?: Consumer.Options<SizedArray<VALUE, SIZE>>,
-  ): Consumer<SizedArray<VALUE, SIZE>> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
     const { size, startBufferEvery } = this;
 
@@ -68,7 +68,7 @@ export class Buffer<
 /**
  * Collects values into fixed-size sliding-window arrays.
  * A new buffer starts every `startBufferEvery` values (defaults to `size`, i.e. non-overlapping).
- * Incomplete buffers are emitted on stream completion.
+ * Incomplete buffers are yielded on stream completion.
  *
  * @param size Number of values per buffer.
  * @param startBufferEvery How often to start a new buffer (default = `size`).
@@ -76,9 +76,9 @@ export class Buffer<
  * @example
  * valuesSource(1,2,3,4,5).pipe(buffer(2)).pipe(listen(console.log)); // [1,2], [3,4], [5]
  */
-export function buffer<
-  INPUT extends Consumable.AnyConsumable,
-  SIZE extends number,
->(size: SIZE, startBufferEvery = size) {
+export function buffer<INPUT extends Consumable, SIZE extends number>(
+  size: SIZE,
+  startBufferEvery = size,
+) {
   return ($input: INPUT) => new Buffer($input, size, startBufferEvery);
 }

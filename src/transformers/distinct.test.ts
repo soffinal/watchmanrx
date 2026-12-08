@@ -28,7 +28,7 @@ describe("distinct", () => {
     ]);
   });
 
-  it("resets seen-set when $flushes notifier emits", () => {
+  it("resets seen-set when $flushes notifier yields", () => {
     const results: number[] = [];
     const flusher = new Stream<void>();
     const source = new Stream<number>();

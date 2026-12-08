@@ -4,26 +4,26 @@ import { Source } from "../core/source";
 import { ValueOfConsumable } from "../core/types";
 
 /**
- * Skips all values until the notifier emits, then passes all subsequent values through.
+ * Skips all values until the notifier yields, then passes all subsequent values through.
  *
  * @example
  * const start = timeoutSource(600);
  * stream.pipe(skipUntil(start)).pipe(listen(console.log));
  */
 export class SkipUntil<
-  INPUT extends Consumable.AnyConsumable,
+  INPUT extends Consumable,
   VALUE extends ValueOfConsumable<INPUT> = ValueOfConsumable<INPUT>,
 > extends Source<VALUE> {
   constructor(
     readonly $input: INPUT,
-    private $notifier: Consumable.AnyConsumable,
+    private $notifier: Consumable,
   ) {
     super();
   }
   consume(
     handler: Consumer.Handler<VALUE>,
-    options?: Consumer.Options<VALUE>,
-  ): Consumer<VALUE> {
+    options?: Consumer.Options,
+  ): Consumer {
     const { terminate, ...rest } = options ?? {};
 
     let skip = true;
@@ -39,7 +39,7 @@ export class SkipUntil<
         if (skip) {
           c.next();
         } else {
-          c.handler = handler;
+          c["_handler"] = handler;
           handler(c, v);
         }
       },
@@ -54,16 +54,14 @@ export class SkipUntil<
   }
 }
 /**
- * Skips all values until the notifier emits, then passes all subsequent values through.
+ * Skips all values until the notifier yields, then passes all subsequent values through.
  *
- * @param $notifier Start passing values when this emits.
+ * @param $notifier Start passing values when this yields.
  *
  * @example
  * const start = timeoutSource(600);
  * stream.pipe(skipUntil(start)).pipe(listen(console.log));
  */
-export function skipUntil<INPUT extends Consumable.AnyConsumable>(
-  $notifier: Consumable.AnyConsumable,
-) {
+export function skipUntil<INPUT extends Consumable>($notifier: Consumable) {
   return ($input: INPUT) => new SkipUntil($input, $notifier);
 }

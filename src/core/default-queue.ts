@@ -8,7 +8,7 @@ import { Queue } from "./queue";
  *
  * @template VALUE The type of values stored.
  */
-export class DefaultQueue<VALUE> implements Queue<VALUE> {
+export class DefaultQueue<VALUE = any> implements Queue<VALUE> {
   private _head?: DefaultQueue.Node<VALUE>;
   private _tail?: DefaultQueue.Node<VALUE>;
   private _size = 0;
